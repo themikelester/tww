@@ -7,7 +7,7 @@
 #include "m_Do/m_Do_hostIO.h"
 #include "JSystem/JUtility/TColor.h"
 
-class fopMsgM_pane_class;
+struct fopMsgM_pane_class;
 class JKRExpHeap;
 class J2DScreen;
 class STControl;
@@ -15,6 +15,8 @@ class STControl;
 class dOw_HIO_c : public mDoHIO_entry_c {
 public:
     dOw_HIO_c();
+
+    void genMessage(JORMContext* ctx);
 
 public:
     /* 0x04 */ f32 field_0x04;

@@ -11,14 +11,14 @@ public:
 
     void solidHeapCB(fopAc_ac_c*);
     void create_heap();
-    s32 _create();
-    BOOL _delete();
+    cPhs_State _create();
+    bool _delete();
     void init_mtx();
     void unlock();
     void get_water_h();
     void splash_manager();
-    BOOL _execute();
-    BOOL _draw();
+    bool _execute();
+    bool _draw();
 
 public:
     /* Place member variables here */

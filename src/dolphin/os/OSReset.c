@@ -1,5 +1,6 @@
 #include "dolphin/os/OSReset.h"
 #include "dolphin/os/OS.h"
+#include <string.h>
 
 vu16 __VIRegs[59] AT_ADDRESS(0xCC002000);
 OSThreadQueue __OSActiveThreadQueue AT_ADDRESS(OS_BASE_CACHED | 0x00DC);
@@ -55,7 +56,8 @@ inline BOOL __OSCallResetFunctions(u32 arg0) {
     return 1;
 }
 
-static asm void Reset(register s32 param_0) {
+#ifdef __MWERKS__
+static ASM void Reset(register s32 param_0) {
     // clang-format off
     nofralloc
 
@@ -107,6 +109,7 @@ lbl_8033F7F8:
     b lbl_8033F790
     // clang-format on
 }
+#endif
 
 inline static void KillThreads(void) {
     OSThread* thread;

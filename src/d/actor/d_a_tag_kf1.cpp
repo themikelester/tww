@@ -3,8 +3,10 @@
 // Translation Unit: d_a_tag_kf1.cpp
 //
 
+#include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/actor/d_a_tag_kf1.h"
 #include "d/d_procname.h"
+#include "d/d_priority.h"
 
 /* 000000EC-00000120       .text __ct__15daTag_Kf1_HIO_cFv */
 daTag_Kf1_HIO_c::daTag_Kf1_HIO_c() {
@@ -137,33 +139,33 @@ BOOL daTag_Kf1_c::_delete() {
 }
 
 /* 00000CBC-00000E98       .text _create__11daTag_Kf1_cFv */
-s32 daTag_Kf1_c::_create() {
+cPhs_State daTag_Kf1_c::_create() {
     /* Nonmatching */
 }
 
 /* 000010C0-000010E0       .text daTag_Kf1_Create__FP10fopAc_ac_c */
-static s32 daTag_Kf1_Create(fopAc_ac_c*) {
-    /* Nonmatching */
+static cPhs_State daTag_Kf1_Create(fopAc_ac_c* i_this) {
+    return ((daTag_Kf1_c*)i_this)->_create();
 }
 
 /* 000010E0-00001100       .text daTag_Kf1_Delete__FP11daTag_Kf1_c */
-static BOOL daTag_Kf1_Delete(daTag_Kf1_c*) {
-    /* Nonmatching */
+static BOOL daTag_Kf1_Delete(daTag_Kf1_c* i_this) {
+    return ((daTag_Kf1_c*)i_this)->_delete();
 }
 
 /* 00001100-00001120       .text daTag_Kf1_Execute__FP11daTag_Kf1_c */
-static BOOL daTag_Kf1_Execute(daTag_Kf1_c*) {
-    /* Nonmatching */
+static BOOL daTag_Kf1_Execute(daTag_Kf1_c* i_this) {
+    return ((daTag_Kf1_c*)i_this)->_execute();
 }
 
 /* 00001120-00001140       .text daTag_Kf1_Draw__FP11daTag_Kf1_c */
-static BOOL daTag_Kf1_Draw(daTag_Kf1_c*) {
-    /* Nonmatching */
+static BOOL daTag_Kf1_Draw(daTag_Kf1_c* i_this) {
+    return ((daTag_Kf1_c*)i_this)->_draw();
 }
 
 /* 00001140-00001148       .text daTag_Kf1_IsDelete__FP11daTag_Kf1_c */
 static BOOL daTag_Kf1_IsDelete(daTag_Kf1_c*) {
-    /* Nonmatching */
+    return TRUE;
 }
 
 static actor_method_class l_daTag_Kf1_Method = {
@@ -184,7 +186,7 @@ actor_process_profile_definition g_profile_TAG_KF1 = {
     /* SizeOther    */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,
-    /* Priority     */ 0x0124,
+    /* Priority     */ PRIO_TAG_KF1,
     /* Actor SubMtd */ &l_daTag_Kf1_Method,
     /* Status       */ fopAcStts_UNK4000_e | fopAcStts_UNK40000_e,
     /* Group        */ fopAc_ACTOR_e,

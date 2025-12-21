@@ -3,6 +3,7 @@
 // Translation Unit: d_item.cpp
 //
 
+#include "d/dolzel.h" // IWYU pragma: keep
 #include "d/d_item.h"
 #include "dolphin/types.h"
 #include "d/d_com_inf_game.h"
@@ -610,29 +611,29 @@ void item_func_l_magic() {
 
 /* 800C3008-800C3060       .text item_func_bomb_5__Fv */
 void item_func_bomb_5() {
-    dComIfGs_onGetItem(0xD, 0);
-    dComIfGp_setItem(0xD, BOMB_5);
+    dComIfGs_onGetItem(dInvSlot_BOMB_e, 0);
+    dComIfGp_setItem(dInvSlot_BOMB_e, dItem_BOMB_5_e);
     dComIfGp_setItemBombNumCount(5);
 }
 
 /* 800C3060-800C30B0       .text item_func_bomb_10__Fv */
 void item_func_bomb_10() {
-    dComIfGs_onGetItem(0xD, 0);
-    dComIfGs_setItem(0xD, dItem_BOMB_BAG_e);
+    dComIfGs_onGetItem(dInvSlot_BOMB_e, 0);
+    dComIfGs_setItem(dInvSlot_BOMB_e, dItem_BOMB_BAG_e);
     dComIfGp_setItemBombNumCount(10);
 }
 
 /* 800C30B0-800C3100       .text item_func_bomb_20__Fv */
 void item_func_bomb_20() {
-    dComIfGs_onGetItem(0xD, 0);
-    dComIfGs_setItem(0xD, dItem_BOMB_BAG_e);
+    dComIfGs_onGetItem(dInvSlot_BOMB_e, 0);
+    dComIfGs_setItem(dInvSlot_BOMB_e, dItem_BOMB_BAG_e);
     dComIfGp_setItemBombNumCount(20);
 }
 
 /* 800C3100-800C3150       .text item_func_bomb_30__Fv */
 void item_func_bomb_30() {
-    dComIfGs_onGetItem(0xD, 0);
-    dComIfGs_setItem(0xD, dItem_BOMB_BAG_e);
+    dComIfGs_onGetItem(dInvSlot_BOMB_e, 0);
+    dComIfGs_setItem(dInvSlot_BOMB_e, dItem_BOMB_BAG_e);
     dComIfGp_setItemBombNumCount(30);
 }
 
@@ -684,50 +685,50 @@ void item_func_pendant() {
 
 /* 800C3258-800C329C       .text item_func_telescope__Fv */
 void item_func_telescope() {
-    dComIfGs_onGetItem(0x0, 0);
-    dComIfGs_setItem(0x0, dItem_TELESCOPE_e);
+    dComIfGs_onGetItem(dInvSlot_TELESCOPE_e, 0);
+    dComIfGs_setItem(dInvSlot_TELESCOPE_e, dItem_TELESCOPE_e);
 }
 
 /* 800C329C-800C32E0       .text item_func_tncl_whitsl__Fv */
 void item_func_tncl_whitsl() {
-    dComIfGs_onGetItem(0x7, 0);
-    dComIfGs_setItem(0x7, dItem_TINGLE_TUNER_e);
+    dComIfGs_onGetItem(dInvSlot_TINGLE_TUNER_e, 0);
+    dComIfGs_setItem(dInvSlot_TINGLE_TUNER_e, dItem_TINGLE_TUNER_e);
 }
 
 /* 800C32E0-800C3324       .text item_func_wind_tact__Fv */
 void item_func_wind_tact() {
-    dComIfGs_onGetItem(0x2, 0);
-    dComIfGs_setItem(0x2, dItem_WIND_WAKER_e);
+    dComIfGs_onGetItem(dInvSlot_WIND_WAKER_e, 0);
+    dComIfGs_setItem(dInvSlot_WIND_WAKER_e, dItem_WIND_WAKER_e);
 }
 
 /* 800C3324-800C3368       .text item_func_camera__Fv */
 void item_func_camera() {
-    dComIfGs_onGetItem(0x8, 0);
-    dComIfGs_setItem(0x8, CAMERA);
+    dComIfGs_onGetItem(dInvSlot_CAMERA_e, 0);
+    dComIfGs_setItem(dInvSlot_CAMERA_e, CAMERA);
 }
 
 /* 800C3368-800C33AC       .text item_func_emono_bag__Fv */
 void item_func_emono_bag() {
-    dComIfGs_onGetItem(0x4, 0);
-    dComIfGs_setItem(0x4, EMONO_BAG);
+    dComIfGs_onGetItem(dInvSlot_SPOILS_BAG_e, 0);
+    dComIfGs_setItem(dInvSlot_SPOILS_BAG_e, dItem_SPOILS_BAG_e);
 }
 
 /* 800C33AC-800C33F0       .text item_func_rope__Fv */
 void item_func_rope() {
-    dComIfGs_onGetItem(0x3, 0);
-    dComIfGs_setItem(0x3, dItem_GRAPPLING_HOOK_e);
+    dComIfGs_onGetItem(dInvSlot_GRAPPLING_HOOK_e, 0);
+    dComIfGs_setItem(dInvSlot_GRAPPLING_HOOK_e, dItem_GRAPPLING_HOOK_e);
 }
 
 /* 800C33F0-800C3434       .text item_func_camera2__Fv */
 void item_func_camera2() {
-    dComIfGs_onGetItem(0x8, 1);
-    dComIfGs_setItem(0x8, CAMERA2);
+    dComIfGs_onGetItem(dInvSlot_CAMERA_e, 1);
+    dComIfGs_setItem(dInvSlot_CAMERA_e, CAMERA2);
 }
 
 /* 800C3434-800C3484       .text item_func_bow__Fv */
 void item_func_bow() {
-    dComIfGs_onGetItem(0xC, 0);
-    dComIfGs_setItem(0xC, dItem_BOW_e);
+    dComIfGs_onGetItem(dInvSlot_BOW_e, 0);
+    dComIfGs_setItem(dInvSlot_BOW_e, dItem_BOW_e);
     dComIfGs_setArrowNum(30);
     dComIfGs_setArrowMax(30);
 }
@@ -735,19 +736,19 @@ void item_func_bow() {
 /* 800C3484-800C34C4       .text item_func_pwr_groove__Fv */
 void item_func_pwr_groove() {
     dComIfGs_onCollect(0x2, 0);
-    dComIfGs_setSelectEquip(0x2, PWR_GROOVE);
+    dComIfGs_setSelectEquip(0x2, dItem_POWER_BRACELETS_e);
 }
 
 /* 800C34C4-800C3508       .text item_func_hvy_boots__Fv */
 void item_func_hvy_boots() {
-    dComIfGs_onGetItem(0x9, 0);
-    dComIfGs_setItem(0x9, dItem_IRON_BOOTS_e);
+    dComIfGs_onGetItem(dInvSlot_IRON_BOOTS_e, 0);
+    dComIfGs_setItem(dInvSlot_IRON_BOOTS_e, dItem_IRON_BOOTS_e);
 }
 
 /* 800C3508-800C354C       .text item_func_drgn_shield__Fv */
 void item_func_drgn_shield() {
-    dComIfGs_onGetItem(0xA, 0);
-    dComIfGs_setItem(0xA, dItem_MAGIC_ARMOR_e);
+    dComIfGs_onGetItem(dInvSlot_MAGIC_ARMOR_e, 0);
+    dComIfGs_setItem(dInvSlot_MAGIC_ARMOR_e, dItem_MAGIC_ARMOR_e);
 }
 
 /* 800C354C-800C3550       .text item_func_water_boots__Fv */
@@ -756,37 +757,37 @@ void item_func_water_boots() {
 
 /* 800C3550-800C3594       .text item_func_esa_bag__Fv */
 void item_func_esa_bag() {
-    dComIfGs_onGetItem(0xB, 0);
-    dComIfGs_setItem(0xB, ESA_BAG);
+    dComIfGs_onGetItem(dInvSlot_BAIT_BAG_e, 0);
+    dComIfGs_setItem(dInvSlot_BAIT_BAG_e, dItem_BAIT_BAG_e);
 }
 
 /* 800C3594-800C35D8       .text item_func_boomerang__Fv */
 void item_func_boomerang() {
-    dComIfGs_onGetItem(0x5, 0);
-    dComIfGs_setItem(0x5, dItem_BOOMERANG_e);
+    dComIfGs_onGetItem(dInvSlot_BOOMERANG_e, 0);
+    dComIfGs_setItem(dInvSlot_BOOMERANG_e, dItem_BOOMERANG_e);
 }
 
 /* 800C35D8-800C3600       .text item_func_bare_hand__Fv */
 void item_func_bare_hand() {
-    dComIfGs_setSelectEquip(0x2, BARE_HAND);
+    dComIfGs_setSelectEquip(0x02, BARE_HAND);
 }
 
 /* 800C3600-800C3644       .text item_func_hookshot__Fv */
 void item_func_hookshot() {
-    dComIfGs_onGetItem(0x13, 0);
-    dComIfGs_setItem(0x13, dItem_HOOKSHOT_e);
+    dComIfGs_onGetItem(dInvSlot_HOOKSHOT_e, 0);
+    dComIfGs_setItem(dInvSlot_HOOKSHOT_e, dItem_HOOKSHOT_e);
 }
 
 /* 800C3644-800C3688       .text item_func_warasibe_bag__Fv */
 void item_func_warasibe_bag() {
-    dComIfGs_onGetItem(0x12, 0);
-    dComIfGs_setItem(0x12, dItem_DELIVERY_BAG_e);
+    dComIfGs_onGetItem(dInvSlot_DELIVERY_BAG_e, 0);
+    dComIfGs_setItem(dInvSlot_DELIVERY_BAG_e, dItem_DELIVERY_BAG_e);
 }
 
 /* 800C3688-800C36D8       .text item_func_bomb_bag__Fv */
 void item_func_bomb_bag() {
-    dComIfGs_onGetItem(0xD, 0);
-    dComIfGs_setItem(0xD, dItem_BOMB_BAG_e);
+    dComIfGs_onGetItem(dInvSlot_BOMB_e, 0);
+    dComIfGs_setItem(dInvSlot_BOMB_e, dItem_BOMB_BAG_e);
     dComIfGs_setBombNum(30);
     dComIfGs_setBombMax(30);
 }
@@ -797,28 +798,28 @@ void item_func_fuku() {
 
 /* 800C36DC-800C3720       .text item_func_hummer__Fv */
 void item_func_hummer() {
-    dComIfGs_onGetItem(0x14, 0);
-    dComIfGs_setItem(0x14, dItem_SKULL_HAMMER_e);
+    dComIfGs_onGetItem(dInvSlot_SKULL_HAMMER_e, 0);
+    dComIfGs_setItem(dInvSlot_SKULL_HAMMER_e, dItem_SKULL_HAMMER_e);
 }
 
 /* 800C3720-800C377C       .text item_func_deku_leaf__Fv */
 void item_func_deku_leaf() {
-    dComIfGs_onGetItem(0x6, 0);
-    dComIfGs_setItem(0x6, dItem_DEKU_LEAF_e);
+    dComIfGs_onGetItem(dInvSlot_DEKU_LEAF_e, 0);
+    dComIfGs_setItem(dInvSlot_DEKU_LEAF_e, dItem_DEKU_LEAF_e);
     dComIfGp_setItemMaxMagicCount(16);
     dComIfGp_setItemMagicCount(16);
 }
 
 /* 800C377C-800C3928       .text item_func_magic_arrow__Fv */
 void item_func_magic_arrow() {
-    dComIfGs_onGetItem(0xC, 1);
-    dComIfGs_setItem(0xC, dItem_MAGIC_ARROW_e);
+    dComIfGs_onGetItem(dInvSlot_BOW_e, 1);
+    dComIfGs_setItem(dInvSlot_BOW_e, dItem_MAGIC_ARROW_e);
     
-#if VERSION != VERSION_JPN
+#if VERSION > VERSION_JPN
     // If the regular bow was equipped on an X/Y/Z button, force it to update.
-    for (int btnIdx = 0; btnIdx < 3; btnIdx++) {
-        if (dComIfGp_getSelectItem(btnIdx) == dItem_BOW_e) {
-            dComIfGp_setSelectItem(btnIdx);
+    for (int itemBtn = 0; itemBtn < dItemBtn_COUNT_e; itemBtn++) {
+        if (dComIfGp_getSelectItem(itemBtn) == dItem_BOW_e) {
+            dComIfGp_setSelectItem(itemBtn);
         }
     }
 #endif
@@ -826,14 +827,14 @@ void item_func_magic_arrow() {
 
 /* 800C3928-800C3AD4       .text item_func_light_arrow__Fv */
 void item_func_light_arrow() {
-    dComIfGs_onGetItem(0xC, 2);
-    dComIfGs_setItem(0xC, dItem_LIGHT_ARROW_e);
-    
-#if VERSION != VERSION_JPN
+    dComIfGs_onGetItem(dInvSlot_BOW_e, 2);
+    dComIfGs_setItem(dInvSlot_BOW_e, dItem_LIGHT_ARROW_e);
+
+#if VERSION > VERSION_JPN
     // If the fire/ice bow was equipped on an X/Y/Z button, force it to update.
-    for (int btnIdx = 0; btnIdx < 3; btnIdx++) {
-        if (dComIfGp_getSelectItem(btnIdx) == dItem_MAGIC_ARROW_e) {
-            dComIfGp_setSelectItem(btnIdx);
+    for (int itemBtn = 0; itemBtn < dItemBtn_COUNT_e; itemBtn++) {
+        if (dComIfGp_getSelectItem(itemBtn) == dItem_MAGIC_ARROW_e) {
+            dComIfGp_setSelectItem(itemBtn);
         }
     }
 #endif
@@ -842,43 +843,43 @@ void item_func_light_arrow() {
 /* 800C3AD4-800C3B14       .text item_func_sword__Fv */
 void item_func_sword() {
     dComIfGs_onCollect(0x0, 0);
-    dComIfGs_setSelectEquip(0x0, SWORD);
+    dComIfGs_setSelectEquip(0x0, dItem_SWORD_e);
 }
 
 /* 800C3B14-800C3B54       .text item_func_master_sword__Fv */
 void item_func_master_sword() {
     dComIfGs_onCollect(0x0, 1);
-    dComIfGs_setSelectEquip(0x0, MASTER_SWORD);
+    dComIfGs_setSelectEquip(0x0, dItem_MASTER_SWORD_1_e);
 }
 
 /* 800C3B54-800C3B94       .text item_func_lv3_sword__Fv */
 void item_func_lv3_sword() {
     dComIfGs_onCollect(0x0, 2);
-    dComIfGs_setSelectEquip(0x0, LV3_SWORD);
+    dComIfGs_setSelectEquip(0x0, dItem_MASTER_SWORD_2_e);
 }
 
 /* 800C3B94-800C3BD4       .text item_func_shield__Fv */
 void item_func_shield() {
     dComIfGs_onCollect(0x1, 0);
-    dComIfGs_setSelectEquip(0x1, SHIELD);
+    dComIfGs_setSelectEquip(0x1, dItem_SHIELD_e);
 }
 
 /* 800C3BD4-800C3C14       .text item_func_mirror_shield__Fv */
 void item_func_mirror_shield() {
     dComIfGs_onCollect(0x1, 1);
-    dComIfGs_setSelectEquip(0x1, MIRROR_SHIELD);
+    dComIfGs_setSelectEquip(0x1, dItem_MIRROR_SHIELD_e);
 }
 
 /* 800C3C14-800C3C54       .text item_func_dropped_sword__Fv */
 void item_func_dropped_sword() {
     dComIfGs_onCollect(0x0, 0);
-    dComIfGs_setSelectEquip(0x0, SWORD);
+    dComIfGs_setSelectEquip(0x0, dItem_SWORD_e);
 }
 
 /* 800C3C54-800C3C94       .text item_func_master_sword_ex__Fv */
 void item_func_master_sword_ex() {
     dComIfGs_onCollect(0x0, 3);
-    dComIfGs_setSelectEquip(0x0, MASTER_SWORD_EX);
+    dComIfGs_setSelectEquip(0x0, dItem_MASTER_SWORD_3_e);
 }
 
 /* 800C3C94-800C3CC8       .text item_func_pirates_omamori__Fv */
@@ -897,21 +898,21 @@ void item_func_grass_ball() {
 
 /* 800C3D00-800C3D58       .text item_func_skull_necklace__Fv */
 void item_func_skull_necklace() {
-    dComIfGs_setBeastItem(SKULL_NECKLACE);
+    dComIfGs_setBeastItem(dItem_SKULL_NECKLACE_e);
     dComIfGs_onGetItemBeast(0x0);
     dComIfGp_setItemBeastNumCount(0x0, 1);
 }
 
 /* 800C3D58-800C3DB0       .text item_func_bokobaba_seed__Fv */
 void item_func_bokobaba_seed() {
-    dComIfGs_setBeastItem(BOKOBABA_SEED);
+    dComIfGs_setBeastItem(dItem_BOKOBABA_SEED_e);
     dComIfGs_onGetItemBeast(0x1);
     dComIfGp_setItemBeastNumCount(0x1, 1);
 }
 
 /* 800C3DB0-800C3E08       .text item_func_golden_feather__Fv */
 void item_func_golden_feather() {
-    dComIfGs_setBeastItem(GOLDEN_FEATHER);
+    dComIfGs_setBeastItem(dItem_GOLDEN_FEATHER_e);
     dComIfGs_onGetItemBeast(0x2);
     dComIfGp_setItemBeastNumCount(0x2, 1);
 }
@@ -925,21 +926,21 @@ void item_func_boko_belt() {
 
 /* 800C3E60-800C3EB8       .text item_func_red_jerry__Fv */
 void item_func_red_jerry() {
-    dComIfGs_setBeastItem(RED_JELLY);
+    dComIfGs_setBeastItem(dItem_RED_JELLY_e);
     dComIfGs_onGetItemBeast(0x4);
     dComIfGp_setItemBeastNumCount(0x4, 1);
 }
 
 /* 800C3EB8-800C3F10       .text item_func_green_jerry__Fv */
 void item_func_green_jerry() {
-    dComIfGs_setBeastItem(GREEN_JELLY);
+    dComIfGs_setBeastItem(dItem_GREEN_JELLY_e);
     dComIfGs_onGetItemBeast(0x5);
     dComIfGp_setItemBeastNumCount(0x5, 1);
 }
 
 /* 800C3F10-800C3F68       .text item_func_blue_jerry__Fv */
 void item_func_blue_jerry() {
-    dComIfGs_setBeastItem(BLUE_JELLY);
+    dComIfGs_setBeastItem(dItem_BLUE_JELLY_e);
     dComIfGs_onGetItemBeast(0x6);
     dComIfGp_setItemBeastNumCount(0x6, 1);
 }
@@ -967,25 +968,25 @@ void item_func_empty_bship() {
 /* 800C4028-800C4068       .text item_func_empty_bottle__Fv */
 void item_func_empty_bottle() {
     dComIfGs_setEmptyBottle();
-    dComIfGs_onGetBottleItem(EMPTY_BOTTLE);
+    dComIfGs_onGetBottleItem(dItem_EMPTY_BOTTLE_e);
 }
 
 /* 800C4068-800C40AC       .text item_func_red_bottle__Fv */
 void item_func_red_bottle() {
-    dComIfGs_setEmptyBottleItemIn(RED_BOTTLE);
-    dComIfGs_onGetBottleItem(RED_BOTTLE);
+    dComIfGs_setEmptyBottleItemIn(dItem_RED_POTION_e);
+    dComIfGs_onGetBottleItem(dItem_RED_POTION_e);
 }
 
 /* 800C40AC-800C40F0       .text item_func_green_bottle__Fv */
 void item_func_green_bottle() {
-    dComIfGs_setEmptyBottleItemIn(GREEN_BOTTLE);
-    dComIfGs_onGetBottleItem(GREEN_BOTTLE);
+    dComIfGs_setEmptyBottleItemIn(dItem_GREEN_POTION_e);
+    dComIfGs_onGetBottleItem(dItem_GREEN_POTION_e);
 }
 
 /* 800C40F0-800C4134       .text item_func_blue_bottle__Fv */
 void item_func_blue_bottle() {
-    dComIfGs_setEmptyBottleItemIn(BLUE_BOTTLE);
-    dComIfGs_onGetBottleItem(BLUE_BOTTLE);
+    dComIfGs_setEmptyBottleItemIn(dItem_BLUE_POTION_e);
+    dComIfGs_onGetBottleItem(dItem_BLUE_POTION_e);
 }
 
 /* 800C4134-800C4164       .text item_func_bottleship__Fv */
@@ -1000,22 +1001,22 @@ void item_func_soup_bottle() {
 
 /* 800C4194-800C41C4       .text item_func_bin_in_water__Fv */
 void item_func_bin_in_water() {
-    dComIfGs_onGetBottleItem(BIN_IN_WATER);
+    dComIfGs_onGetBottleItem(dItem_WATER_BOTTLE_e);
 }
 
 /* 800C41C4-800C41F4       .text item_func_fairy_bottle__Fv */
 void item_func_fairy_bottle() {
-    dComIfGs_onGetBottleItem(FAIRY_BOTTLE);
+    dComIfGs_onGetBottleItem(dItem_FAIRY_BOTTLE_e);
 }
 
 /* 800C41F4-800C4224       .text item_func_firefly_bottle__Fv */
 void item_func_firefly_bottle() {
-    dComIfGs_onGetBottleItem(FIREFLY_BOTTLE);
+    dComIfGs_onGetBottleItem(dItem_FIREFLY_BOTTLE_e);
 }
 
 /* 800C4224-800C4254       .text item_func_fwater_bottle__Fv */
 void item_func_fwater_bottle() {
-    dComIfGs_onGetBottleItem(FWATER_BOTTLE);
+    dComIfGs_onGetBottleItem(dItem_FOREST_WATER_e);
 }
 
 /* 800C4254-800C4258       .text item_func_bin__Fv */
@@ -1113,8 +1114,8 @@ void item_func_tact_song6() {
 
 /* 800C458C-800C45C8       .text item_func_normal_sail__Fv */
 void item_func_normal_sail() {
-    dComIfGs_setItem(0x1, NORMAL_SAIL);
-    dComIfGs_onGetItem(0x1, 0);
+    dComIfGs_setItem(dInvSlot_SAIL_e, NORMAL_SAIL);
+    dComIfGs_onGetItem(dInvSlot_SAIL_e, 0);
 }
 
 /* 800C45C8-800C45CC       .text item_func_triforce_map1__Fv */
@@ -1152,7 +1153,7 @@ void item_func_triforce_map8() {
 /* 800C45E8-800C462C       .text item_func_bird_esa_5__Fv */
 void item_func_bird_esa_5() {
     dComIfGs_onGetItemBait(0x0);
-    dComIfGs_setBaitItem(BIRD_ESA_5);
+    dComIfGs_setBaitItem(dItem_BIRD_BAIT_5_e);
 }
 
 /* 800C462C-800C4670       .text item_func_animal_esa__Fv */
@@ -1424,47 +1425,47 @@ void item_func_tincle_rupee6() {
 
 /* 800C4DB4-800C4DE4       .text item_func_lithograph1__Fv */
 void item_func_lithograph1() {
-    dComIfGs_onEventBit(dSv_evtBit_c::LITHOGRAPH_1);
+    dComIfGs_onEventBit(dSv_event_flag_c::LITHOGRAPH_1);
 }
 
 /* 800C4DE4-800C4E14       .text item_func_lithograph2__Fv */
 void item_func_lithograph2() {
-    dComIfGs_onEventBit(dSv_evtBit_c::LITHOGRAPH_2);
+    dComIfGs_onEventBit(dSv_event_flag_c::LITHOGRAPH_2);
 }
 
 /* 800C4E14-800C4E44       .text item_func_lithograph3__Fv */
 void item_func_lithograph3() {
-    dComIfGs_onEventBit(dSv_evtBit_c::LITHOGRAPH_3);
+    dComIfGs_onEventBit(dSv_event_flag_c::LITHOGRAPH_3);
 }
 
 /* 800C4E44-800C4E74       .text item_func_lithograph4__Fv */
 void item_func_lithograph4() {
-    dComIfGs_onEventBit(dSv_evtBit_c::LITHOGRAPH_4);
+    dComIfGs_onEventBit(dSv_event_flag_c::LITHOGRAPH_4);
 }
 
 /* 800C4E74-800C4EA4       .text item_func_lithograph5__Fv */
 void item_func_lithograph5() {
-    dComIfGs_onEventBit(dSv_evtBit_c::LITHOGRAPH_5);
+    dComIfGs_onEventBit(dSv_event_flag_c::LITHOGRAPH_5);
 }
 
 /* 800C4EA4-800C4ED4       .text item_func_lithograph6__Fv */
 void item_func_lithograph6() {
-    dComIfGs_onEventBit(dSv_evtBit_c::LITHOGRAPH_6);
+    dComIfGs_onEventBit(dSv_event_flag_c::LITHOGRAPH_6);
 }
 
 /* 800C4ED4-800C4F04       .text item_func_collectmap64__Fv */
 void item_func_collectmap64() {
-    dComIfGs_onEventBit(dSv_evtBit_c::LITHOGRAPH_7);
+    dComIfGs_onEventBit(dSv_event_flag_c::LITHOGRAPH_7);
 }
 
 /* 800C4F04-800C4F34       .text item_func_collectmap63__Fv */
 void item_func_collectmap63() {
-    dComIfGs_onEventBit(dSv_evtBit_c::LITHOGRAPH_8);
+    dComIfGs_onEventBit(dSv_event_flag_c::LITHOGRAPH_8);
 }
 
 /* 800C4F34-800C4F64       .text item_func_collectmap62__Fv */
 void item_func_collectmap62() {
-    dComIfGs_onEventBit(dSv_evtBit_c::LITHOGRAPH_9);
+    dComIfGs_onEventBit(dSv_event_flag_c::LITHOGRAPH_9);
 }
 
 /* 800C4F64-800C4FB8       .text item_func_collectmap61__Fv */
@@ -2226,22 +2227,22 @@ int item_getcheck_func_empty_bship() {
 
 /* 800C6D10-800C6D40       .text item_getcheck_func_empty_bottle__Fv */
 int item_getcheck_func_empty_bottle() {
-    return dComIfGs_isGetBottleItem(EMPTY_BOTTLE);
+    return dComIfGs_isGetBottleItem(dItem_EMPTY_BOTTLE_e);
 }
 
 /* 800C6D40-800C6D70       .text item_getcheck_func_red_bottle__Fv */
 int item_getcheck_func_red_bottle() {
-    return dComIfGs_isGetBottleItem(RED_BOTTLE);
+    return dComIfGs_isGetBottleItem(dItem_RED_POTION_e);
 }
 
 /* 800C6D70-800C6DA0       .text item_getcheck_func_green_bottle__Fv */
 int item_getcheck_func_green_bottle() {
-    return dComIfGs_isGetBottleItem(GREEN_BOTTLE);
+    return dComIfGs_isGetBottleItem(dItem_GREEN_POTION_e);
 }
 
 /* 800C6DA0-800C6DD0       .text item_getcheck_func_blue_bottle__Fv */
 int item_getcheck_func_blue_bottle() {
-    return dComIfGs_isGetBottleItem(BLUE_BOTTLE);
+    return dComIfGs_isGetBottleItem(dItem_BLUE_POTION_e);
 }
 
 /* 800C6DD0-800C6E00       .text item_getcheck_func_bottleship__Fv */
@@ -2256,12 +2257,12 @@ int item_getcheck_func_bin_in_bottleship() {
 
 /* 800C6E30-800C6E60       .text item_getcheck_func_bin_in_water__Fv */
 int item_getcheck_func_bin_in_water() {
-    return dComIfGs_isGetBottleItem(BIN_IN_WATER);
+    return dComIfGs_isGetBottleItem(dItem_WATER_BOTTLE_e);
 }
 
 /* 800C6E60-800C6E90       .text item_getcheck_func_bin__Fv */
 int item_getcheck_func_bin() {
-    return dComIfGs_isGetBottleItem(FAIRY_BOTTLE);
+    return dComIfGs_isGetBottleItem(dItem_FAIRY_BOTTLE_e);
 }
 
 /* 800C6E90-800C6EC0       .text item_getcheck_func_triforce1__Fv */
@@ -2531,52 +2532,52 @@ int item_getcheck_func_xxx_039() {
 
 /* 800C77E4-800C7814       .text item_getcheck_func_lithograph1__Fv */
 int item_getcheck_func_lithograph1() {
-    return dComIfGs_isEventBit(dSv_evtBit_c::LITHOGRAPH_1);
+    return dComIfGs_isEventBit(dSv_event_flag_c::LITHOGRAPH_1);
 }
 
 /* 800C7814-800C7844       .text item_getcheck_func_lithograph2__Fv */
 int item_getcheck_func_lithograph2() {
-    return dComIfGs_isEventBit(dSv_evtBit_c::LITHOGRAPH_2);
+    return dComIfGs_isEventBit(dSv_event_flag_c::LITHOGRAPH_2);
 }
 
 /* 800C7844-800C7874       .text item_getcheck_func_lithograph3__Fv */
 int item_getcheck_func_lithograph3() {
-    return dComIfGs_isEventBit(dSv_evtBit_c::LITHOGRAPH_3);
+    return dComIfGs_isEventBit(dSv_event_flag_c::LITHOGRAPH_3);
 }
 
 /* 800C7874-800C78A4       .text item_getcheck_func_lithograph4__Fv */
 int item_getcheck_func_lithograph4() {
-    return dComIfGs_isEventBit(dSv_evtBit_c::LITHOGRAPH_4);
+    return dComIfGs_isEventBit(dSv_event_flag_c::LITHOGRAPH_4);
 }
 
 /* 800C78A4-800C78D4       .text item_getcheck_func_lithograph5__Fv */
 int item_getcheck_func_lithograph5() {
-    return dComIfGs_isEventBit(dSv_evtBit_c::LITHOGRAPH_5);
+    return dComIfGs_isEventBit(dSv_event_flag_c::LITHOGRAPH_5);
 }
 
 /* 800C78D4-800C7904       .text item_getcheck_func_lithograph6__Fv */
 int item_getcheck_func_lithograph6() {
-    return dComIfGs_isEventBit(dSv_evtBit_c::LITHOGRAPH_6);
+    return dComIfGs_isEventBit(dSv_event_flag_c::LITHOGRAPH_6);
 }
 
 /* 800C7904-800C7934       .text item_getcheck_func_lithograph7__Fv */
 int item_getcheck_func_lithograph7() {
-    return dComIfGs_isEventBit(dSv_evtBit_c::LITHOGRAPH_7);
+    return dComIfGs_isEventBit(dSv_event_flag_c::LITHOGRAPH_7);
 }
 
 /* 800C7934-800C7964       .text item_getcheck_func_lithograph8__Fv */
 int item_getcheck_func_lithograph8() {
-    return dComIfGs_isEventBit(dSv_evtBit_c::LITHOGRAPH_8);
+    return dComIfGs_isEventBit(dSv_event_flag_c::LITHOGRAPH_8);
 }
 
 /* 800C7964-800C7994       .text item_getcheck_func_lithograph9__Fv */
 int item_getcheck_func_lithograph9() {
-    return dComIfGs_isEventBit(dSv_evtBit_c::LITHOGRAPH_9);
+    return dComIfGs_isEventBit(dSv_event_flag_c::LITHOGRAPH_9);
 }
 
 /* 800C7994-800C79C4       .text item_getcheck_func_lithograph10__Fv */
 int item_getcheck_func_lithograph10() {
-    return dComIfGs_isEventBit(dSv_evtBit_c::LITHOGRAPH_10);
+    return dComIfGs_isEventBit(dSv_event_flag_c::LITHOGRAPH_10);
 }
 
 /* 800C79C4-800C79F4       .text item_getcheck_func_lithograph11__Fv */
@@ -2634,7 +2635,7 @@ BOOL isDaizaItem(u8 itemNo) {
 /* 800C7B7C-800C7BA8       .text isBomb__FUc */
 BOOL isBomb(u8 itemNo) {
     BOOL isBomb = FALSE;
-    if (itemNo == BOMB_5 || itemNo == BOMB_10 || itemNo == BOMB_20 || itemNo == BOMB_30) {
+    if (itemNo == dItem_BOMB_5_e || itemNo == dItem_BOMB_10_e || itemNo == dItem_BOMB_20_e || itemNo == dItem_BOMB_30_e) {
         isBomb = TRUE;
     }
     return isBomb;
@@ -2643,7 +2644,7 @@ BOOL isBomb(u8 itemNo) {
 /* 800C7BA8-800C7BD4       .text isArrow__FUc */
 BOOL isArrow(u8 itemNo) {
     BOOL isArrow = FALSE;
-    if (itemNo == ARROW_10 || itemNo == ARROW_20 || itemNo == ARROW_30) {
+    if (itemNo == dItem_ARROW_10_e || itemNo == dItem_ARROW_20_e || itemNo == dItem_ARROW_30_e) {
         isArrow = TRUE;
     }
     return isArrow;
@@ -2652,8 +2653,8 @@ BOOL isArrow(u8 itemNo) {
 /* 800C7BD4-800C7C08       .text isEmono__FUc */
 BOOL isEmono(u8 itemNo) {
     BOOL isEmono = FALSE;
-    if (itemNo == dItem_JOY_PENDANT_e || itemNo == SKULL_NECKLACE || itemNo == BOKOBABA_SEED || itemNo == GOLDEN_FEATHER ||
-        itemNo == BOKO_BELT || itemNo == RED_JELLY || itemNo == GREEN_JELLY || itemNo == BLUE_JELLY)
+    if (itemNo == dItem_JOY_PENDANT_e || itemNo == dItem_SKULL_NECKLACE_e || itemNo == dItem_BOKOBABA_SEED_e || itemNo == dItem_GOLDEN_FEATHER_e ||
+        itemNo == BOKO_BELT || itemNo == dItem_RED_JELLY_e || itemNo == dItem_GREEN_JELLY_e || itemNo == dItem_BLUE_JELLY_e)
     {
         isEmono = TRUE;
     }
@@ -2663,7 +2664,7 @@ BOOL isEmono(u8 itemNo) {
 /* 800C7C08-800C7C34       .text isEsa__FUc */
 BOOL isEsa(u8 itemNo) {
     BOOL isEsa = FALSE;
-    if (itemNo == BIRD_ESA_5 || itemNo == dItem_HYOI_PEAR_e || itemNo == MAGIC_BEAN) {
+    if (itemNo == dItem_BIRD_BAIT_5_e || itemNo == dItem_HYOI_PEAR_e || itemNo == MAGIC_BEAN) {
         isEsa = TRUE;
     }
     return isEsa;
@@ -2683,7 +2684,7 @@ BOOL isRupee(u8 itemNo) {
 /* 800C7C60-800C7C7C       .text isLimitedItem__FUc */
 BOOL isLimitedItem(u8 itemNo) {
     BOOL isLimited = FALSE;
-    if (itemNo == BLUE_JELLY) {
+    if (itemNo == dItem_BLUE_JELLY_e) {
         isLimited = TRUE;
     }
     return isLimited;
@@ -2692,8 +2693,8 @@ BOOL isLimitedItem(u8 itemNo) {
 /* 800C7C7C-800C7CB0       .text isNonSavedEmono__FUc */
 BOOL isNonSavedEmono(u8 itemNo) {
     BOOL isEmono = FALSE;
-    if (itemNo == dItem_JOY_PENDANT_e || itemNo == SKULL_NECKLACE || itemNo == BOKOBABA_SEED || itemNo == GOLDEN_FEATHER ||
-        itemNo == BOKO_BELT || itemNo == RED_JELLY || itemNo == GREEN_JELLY) // No BLUE_JELLY
+    if (itemNo == dItem_JOY_PENDANT_e || itemNo == dItem_SKULL_NECKLACE_e || itemNo == dItem_BOKOBABA_SEED_e || itemNo == dItem_GOLDEN_FEATHER_e ||
+        itemNo == BOKO_BELT || itemNo == dItem_RED_JELLY_e || itemNo == dItem_GREEN_JELLY_e) // No dItem_BLUE_JELLY_e
     {
         isEmono = TRUE;
     }
@@ -2748,7 +2749,7 @@ u8 getItemNoByLife(u8 itemNo) {
 
 /* 800C7D70-800C7ED0       .text check_itemno__Fi */
 u8 check_itemno(int itemNo) {
-    if (dComIfGs_getMaxMagic() == 0 && (itemNo == S_MAGIC || itemNo == L_MAGIC)) {
+    if (dComIfGs_getMaxMagic() == 0 && (itemNo == dItem_SMALL_MAGIC_e || itemNo == dItem_LARGE_MAGIC_e)) {
         return dItem_GREEN_RUPEE_e;
     }
     if (!dComIfGs_isGetItem(0xC, 0) && !dComIfGs_isGetItem(0xC, 1) && !dComIfGs_isGetItem(0xC, 2)) {
@@ -2763,12 +2764,12 @@ u8 check_itemno(int itemNo) {
             return dItem_GREEN_RUPEE_e;
         }
     }
-    if (!checkItemGet(ESA_BAG, TRUE)) {
+    if (!checkItemGet(dItem_BAIT_BAG_e, TRUE)) {
         if (isEsa(itemNo)) {
             return dItem_GREEN_RUPEE_e;
         }
     }
-    if (!checkItemGet(EMONO_BAG, TRUE)) {
+    if (!checkItemGet(dItem_SPOILS_BAG_e, TRUE)) {
         if (isEmono(itemNo)) {
             return dItem_GREEN_RUPEE_e;
         }
@@ -2815,7 +2816,7 @@ u8 getEmonoItemFromLifeBallTable(u16 itemTableIdx) {
     items[14] = dComIfGp_CharTbl()->GetInf(dComIfGp_CharTbl()->GetNITEM14(), itemTableIdx);
     items[15] = dComIfGp_CharTbl()->GetInf(dComIfGp_CharTbl()->GetNITEM15(), itemTableIdx);
     
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < (int)ARRAY_SIZE(items); i++) {
         if (isEmono(items[i])) {
             return items[i];
         }

@@ -3,6 +3,8 @@
 // Translation Unit: J2DGrafContext.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/J2DGraph/J2DGrafContext.h"
 #include "dolphin/gx/GX.h"
 #include "dolphin/types.h"
@@ -19,10 +21,6 @@ void J2DGrafContext::setPort() {
     setScissor();
     setup2D();
     GXSetViewport(mBounds.i.x, mBounds.i.y, mBounds.getWidth(), mBounds.getHeight(), 0.0f, 1.0f);
-}
-
-static inline void GXSetTexCoordGen(GXTexCoordID dst, GXTexGenType type, GXTexGenSrc src, u32 mtx) {
-    GXSetTexCoordGen2(dst, type, src, mtx, GX_FALSE, GX_PTIDENTITY);
 }
 
 /* 802CD16C-802CD340       .text setup2D__14J2DGrafContextFv */

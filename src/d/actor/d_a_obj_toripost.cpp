@@ -3,6 +3,7 @@
  * Object - Rito Postbox
  */
 
+#include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/actor/d_a_obj_toripost.h"
 #include "d/res/res_toripost.h"
 #include "JSystem/JUtility/JUTAssert.h"
@@ -15,29 +16,44 @@
 #include "d/d_s_play.h"
 #include "d/d_a_obj.h"
 #include "d/d_procname.h"
+#include "d/d_priority.h"
 #include "m_Do/m_Do_ext.h"
 #include "m_Do/m_Do_mtx.h"
 
-#include "weak_data_1811.h" // IWYU pragma: keep
+class daObjTpost_HIO_c {
+public:
+    daObjTpost_HIO_c();
+    virtual ~daObjTpost_HIO_c() {}
+
+    /* 0x04 */ s8 mNo;
+    /* 0x05 */ bool debug_draw;
+    /* 0x06 */ s8 field_0x06;
+    /* 0x07 */ u8 field_0x07;
+    /* 0x08 */ f32 attn_pos_offset;
+    /* 0x0C */ f32 eye_pos_offset;
+    /* 0x10 */ f32 talk_distance;
+    /* 0x14 */ s16 field_0x14;
+    /* 0x16 */ s16 field_0x16;
+};
 
 extern dScnPly_reg_HIO_c g_regHIO;
 
 const char daObjTpost_c::m_arc_name[] = "Toripost";
 
 const daObjTpost_c__letter_data daObjTpost_c::m_letter[] = {
-    {false, 0x1AAF, dItem_HEART_PIECE_e, dSv_evtBit_c::LETTER_BAITOS_MOM},
-    {false, 0x0CF9, dItem_HEART_PIECE_e, dSv_evtBit_c::LETTER_KOMALIS_FATHER},
-    {false, 0x0CFA, COLLECT_MAP_60,      dSv_evtBit_c::LETTER_BOMBS_AD},
-    {false, 0x0CFC, dItem_RED_RUPEE_e,   dSv_evtBit_c::LETTER_ORCA},
-    {false, 0x0805, dItem_RED_RUPEE_e,   dSv_evtBit_c::LETTER_GRANDMA},
-    {false, 0x0CFD, dItem_GREEN_RUPEE_e, dSv_evtBit_c::LETTER_ROCK_SPIRE_SHOP_AD},
-    {true,  0x0DB6, COLLECT_MAP_52,      dSv_evtBit_c::LETTER_TINGLE},
-    {false, 0x1148, dItem_RED_RUPEE_e,   dSv_evtBit_c::LETTER_ARYLL},
-    {false, 0x1AAF, dItem_HEART_PIECE_e, dSv_evtBit_c::LETTER_BAITOS_MOM},
-    {true,  0x0F76, KAISEN_PRESENT1,     dSv_evtBit_c::LETTER_SILVER_MEMBERSHIP},
-    {false, 0x19A6, KAKERA_HEART2,       dSv_evtBit_c::LETTER_HOSKITS_GIRLFRIEND},
-    {true,  0x0CFB, dItem_RED_RUPEE_e,   dSv_evtBit_c::LETTER_BAITO},
-    {true,  0x0F77, KAISEN_PRESENT2,     dSv_evtBit_c::LETTER_GOLD_MEMBERSHIP},
+    {false, 0x1AAF, dItem_HEART_PIECE_e,    dSv_event_flag_c::LETTER_BAITOS_MOM},
+    {false, 0x0CF9, dItem_HEART_PIECE_e,    dSv_event_flag_c::LETTER_KOMALIS_FATHER},
+    {false, 0x0CFA, dItem_COLLECT_MAP_60_e, dSv_event_flag_c::LETTER_BOMBS_AD},
+    {false, 0x0CFC, dItem_RED_RUPEE_e,      dSv_event_flag_c::LETTER_ORCA},
+    {false, 0x0805, dItem_RED_RUPEE_e,      dSv_event_flag_c::LETTER_GRANDMA},
+    {false, 0x0CFD, dItem_GREEN_RUPEE_e,    dSv_event_flag_c::LETTER_ROCK_SPIRE_SHOP_AD},
+    {true,  0x0DB6, dItem_COLLECT_MAP_52_e, dSv_event_flag_c::LETTER_TINGLE},
+    {false, 0x1148, dItem_RED_RUPEE_e,      dSv_event_flag_c::LETTER_ARYLL},
+    {false, 0x1AAF, dItem_HEART_PIECE_e,    dSv_event_flag_c::LETTER_BAITOS_MOM},
+    {true,  0x0F76, KAISEN_PRESENT1,        dSv_event_flag_c::LETTER_SILVER_MEMBERSHIP},
+    {false, 0x19A6, KAKERA_HEART2,          dSv_event_flag_c::LETTER_HOSKITS_GIRLFRIEND},
+    {true,  0x0CFB, dItem_RED_RUPEE_e,      dSv_event_flag_c::LETTER_BAITO},
+    {true,  0x0F77, KAISEN_PRESENT2,        dSv_event_flag_c::LETTER_GOLD_MEMBERSHIP},
 };
 
 const dCcD_SrcCyl daObjTpost_c::m_cyl_src = {
@@ -48,8 +64,8 @@ const dCcD_SrcCyl daObjTpost_c::m_cyl_src = {
         /* SrcObjAt  Atp     */ 0,
         /* SrcObjAt  SPrm    */ 0,
         /* SrcObjTg  Type    */ ~(AT_TYPE_BOOMERANG),
-        /* SrcObjTg  SPrm    */ TG_SPRM_SET | TG_SPRM_GRP,
-        /* SrcObjCo  SPrm    */ CO_SPRM_SET | CO_SPRM_IS_UNK8 | CO_SPRM_VSGRP,
+        /* SrcObjTg  SPrm    */ cCcD_TgSPrm_Set_e | cCcD_TgSPrm_GrpAll_e,
+        /* SrcObjCo  SPrm    */ cCcD_CoSPrm_Set_e | cCcD_CoSPrm_IsOther_e | cCcD_CoSPrm_VsGrpAll_e,
         /* SrcGObjAt Se      */ 0,
         /* SrcGObjAt HitMark */ 0,
         /* SrcGObjAt Spl     */ 0,
@@ -59,16 +75,20 @@ const dCcD_SrcCyl daObjTpost_c::m_cyl_src = {
         /* SrcGObjTg HitMark */ 0,
         /* SrcGObjTg Spl     */ 0,
         /* SrcGObjTg Mtrl    */ 0,
-        /* SrcGObjTg SPrm    */ G_TG_SPRM_SHIELD | G_TG_SPRM_NO_CON_HIT | G_TG_SPRM_NO_HIT_MARK,
+        /* SrcGObjTg SPrm    */ dCcG_TgSPrm_Shield_e | dCcG_TgSPrm_NoConHit_e | dCcG_TgSPrm_NoHitMark_e,
         /* SrcGObjCo SPrm    */ 0,
     },
     // cM3dGCylS
-    {
-        /* Center */ 0.0f, 0.0f, 0.0f,
+    {{
+        /* Center */ {0.0f, 0.0f, 0.0f},
         /* Radius */ 0.0f,
         /* Height */ 0.0f,
-    },
+    }},
 };
+
+#ifdef __MWERKS__
+static
+#endif
 const s32 daObjTpost_c::m_send_price[] = {
     0x05,
     0x0A,
@@ -109,7 +129,7 @@ BOOL daObjTpost_c::_createHeap() {
 
 /* 0000022C-00000280       .text __ct__16daObjTpost_HIO_cFv */
 daObjTpost_HIO_c::daObjTpost_HIO_c() {
-    field_0x04 = -1;
+    mNo = -1;
     debug_draw = false;
     field_0x06 = 0;
     field_0x07 = 0;
@@ -185,10 +205,10 @@ void daObjTpost_c::cutPresentProc(int staffIdx) {
 void daObjTpost_c::cutSetAnmStart(int staffIdx) {
     const char* name = dComIfGp_evmng_getMyStringP(staffIdx, "Name");
     if(name != 0 && strcmp(name, "HAKIDASU") == 0) {
-        setAnm(3, false);
+        setAnm(AnmPrm_POST_PUTOUT, false);
     }
     else {
-        setAnm(1, false);
+        setAnm(AnmPrm_POST_GET0, false);
     }
 }
 
@@ -219,10 +239,10 @@ void daObjTpost_c::cutDispLetterProc(int staffIdx) {
 void daObjTpost_c::deliverLetter() {
     switch(mPreItemNo) {
         case MAGYS_LETTER:
-            dComIfGs_onEventBit(0x1220);
+            dComIfGs_onEventBit(dSv_event_flag_c::UNK_1220);
             break;
         case dItem_NOTE_TO_MOM_e:
-            dLetter_send(dSv_evtBit_c::LETTER_BAITOS_MOM);
+            dLetter_send(dSv_event_flag_c::LETTER_BAITOS_MOM);
             break;
     }
 }
@@ -230,7 +250,7 @@ void daObjTpost_c::deliverLetter() {
 /* 00000650-000006C0       .text getReceiveLetterNum__12daObjTpost_cFv */
 s16 daObjTpost_c::getReceiveLetterNum() {
     s16 num = 0;
-    for(int i = 1; i < 0xD; i++) {
+    for(int i = 1; i < (int)ARRAY_SIZE(m_letter); i++) {
         if(dLetter_isStock(m_letter[i].mEventReg)) {
             num = num + 1;
         }
@@ -242,12 +262,12 @@ s16 daObjTpost_c::getReceiveLetterNum() {
 /* 000006C0-00000750       .text getReadableLetterNum__12daObjTpost_cFv */
 s32 daObjTpost_c::getReadableLetterNum() {
     s32 num = 0;
-    s32 startIdx = mNumReadable ? mNumReadable : 1;
+    s32 startIdx = mNumReadable != 0 ? mNumReadable : 1;
     s32 readable = mNumReadable;
 
-    if(readable < 0xD) {
-        for(int i = startIdx; i < 0xD; i++) {
-            if(dLetter_isStock(m_letter[i].mEventReg) == 0) {
+    if(readable < (int)ARRAY_SIZE(m_letter)) {
+        for(int i = startIdx; i < (int)ARRAY_SIZE(m_letter); i++) {
+            if(!dLetter_isStock(m_letter[i].mEventReg)) {
                 continue;
             }
             
@@ -261,7 +281,7 @@ s32 daObjTpost_c::getReadableLetterNum() {
 
 /* 00000750-000007B8       .text checkSendPrice__12daObjTpost_cFv */
 u8 daObjTpost_c::checkSendPrice() {
-    static const u8 pay_type[49] = {
+    static const u8 pay_type[dIsleIdx_COUNT_e] = {
         02,
         01,
         01,
@@ -335,20 +355,20 @@ int daObjTpost_c::getMsgXY() {
             col.r = REG12_S(0) + 0x80;
             col.g = REG12_S(1) + 0x80;
             col.b = REG12_S(2) + 0x80;
-            mDoMtx_stack_c::copy(mMorf->getModel()->mpNodeMtx[2]);
+            mDoMtx_stack_c::copy(mMorf->getModel()->getAnmMtx(2));
             mDoMtx_stack_c::multVec(&pos, &pos);
-            dComIfGp_particle_set(0x57, &pos, &shape_angle, &scale, 0xFF, NULL, -1, &col);
+            dComIfGp_particle_set(dPa_name::ID_COMMON_0057, &pos, &shape_angle, &scale, 0xFF, NULL, -1, &col);
             
             break;
         case dItem_FATHER_LETTER_e:
         case MO_LETTER:
-            setAnm(3, false);
+            setAnm(AnmPrm_POST_PUTOUT, false);
             field_0x8EA = 1;
             msgId = 0xCEA;
 
             break;
         default:
-            setAnm(3, false);
+            setAnm(AnmPrm_POST_PUTOUT, false);
             field_0x8EA = 1;
             msgId = 0xCE9;
 
@@ -367,7 +387,7 @@ int daObjTpost_c::getMsgNormal() {
         field_0x8EB = 0;
     }
     else {
-        if(dKy_daynight_check() == false) {
+        if(dKy_daynight_check() == dKy_TIME_DAY_e) {
             msgId = 0xCE5;
         }
         else {
@@ -400,7 +420,7 @@ u16 daObjTpost_c::next_msgStatus(u32* pMsgNo) {
     switch(*pMsgNo) {
         case 0xCE5:
         case 0xCE6:
-            if(mNumReadable) {
+            if(mNumReadable != 0) {
                 dComIfGp_setMessageCountNumber(getReceiveLetterNum());
                 *pMsgNo = 0xCEB;
             }
@@ -408,13 +428,13 @@ u16 daObjTpost_c::next_msgStatus(u32* pMsgNo) {
                 *pMsgNo = 0xCE7;
             }
 
-            break;
+            break;  
         case 0xCEB:
             dComIfGp_setMessageCountNumber(field_0x8F0);
             *pMsgNo = 0xCF7;
             break;
         case 0xCF7:
-            if(l_HIO.field_0x07 != 0 || m_letter[mNumReadable].field_0x00 != 0) {
+            if(l_HIO.field_0x07 != 0 || m_letter[mNumReadable].field_0x00) {
                 *pMsgNo = 0xCF3;
             }
             else {
@@ -442,13 +462,13 @@ u16 daObjTpost_c::next_msgStatus(u32* pMsgNo) {
                     *pMsgNo = 0xCF2;
                 }
                 else {
-                    setAnm(3, false);
+                    setAnm(AnmPrm_POST_PUTOUT, false);
                     field_0x8EA = 1;
                     *pMsgNo = 0xCF1;
                 }
             }
             else {
-                setAnm(3, false);
+                setAnm(AnmPrm_POST_PUTOUT, false);
                 field_0x8EA = 1;
                 *pMsgNo = 0xCF0;
             }
@@ -466,7 +486,7 @@ u16 daObjTpost_c::next_msgStatus(u32* pMsgNo) {
         case 0xCF4:
         case 0xCF8:
             if(mpCurrMsg->mSelectNum == 0) {
-                s32 price = 0x0A;
+                int price = 0x0A;
                 if(m_letter[mNumReadable].mEventReg == 0xB203) {
                     price = 0xC9;
                 }
@@ -489,7 +509,7 @@ u16 daObjTpost_c::next_msgStatus(u32* pMsgNo) {
             mNumReadable += 1;
             field_0x8F0 += 1;
             mNumReadable = getReadableLetterNum();
-            if(mNumReadable) {
+            if(mNumReadable != 0) {
                 dComIfGp_setMessageCountNumber(field_0x8F0);
                 *pMsgNo = 0xCF7;
             }
@@ -521,29 +541,29 @@ void daObjTpost_c::eventOrder() {
         "DEFAULT_POST"
     };
 
-    if(field_0x8F7 == 1 || field_0x8F7 == 2) {
+    if(mEventIdx == 1 || mEventIdx == 2) {
         eventInfo.onCondition(dEvtCnd_CANTALK_e);
         eventInfo.onCondition(dEvtCnd_CANTALKITEM_e);
 
-        if(field_0x8F7 == 1) {
+        if(mEventIdx == 1) {
             fopAcM_orderSpeakEvent(this);
         }
     }
-    else if(field_0x8F7 >= 3) {
-        fopAcM_orderOtherEvent(this, a_demo_name_tbl[field_0x8F7 - 3], 0x14F);
+    else if(mEventIdx >= 3) {
+        fopAcM_orderOtherEvent(this, a_demo_name_tbl[mEventIdx - 3], 0x14F);
     }
 }
 
 /* 00000DC0-00000E48       .text checkOrder__12daObjTpost_cFv */
 void daObjTpost_c::checkOrder() {
     if(eventInfo.checkCommandDemoAccrpt()) {
-        field_0x8F7 = 0;
+        eventSet(0);
         return;
     }
 
     if(eventInfo.checkCommandTalk()) {
-        if(field_0x8F7 == 1 || field_0x8F7 == 2) {
-            field_0x8F7 = 0;
+        if(mEventIdx == 1 || mEventIdx == 2) {
+            eventSet(0);
             if(dComIfGp_event_chkTalkXY()) {
                 field_0x8F5 = 1;
             }
@@ -552,8 +572,6 @@ void daObjTpost_c::checkOrder() {
             }
         }
     }
-
-    return;
 }
 
 /* 00000E48-00000EA4       .text setAttention__12daObjTpost_cFv */
@@ -565,7 +583,7 @@ void daObjTpost_c::setAttention() {
 }
 
 /* 00000EA4-0000100C       .text setAnm__12daObjTpost_cFScb */
-void daObjTpost_c::setAnm(s8 param_1, bool param_2) {
+void daObjTpost_c::setAnm(s8 anmPrmIdx, bool param_2) {
     static const int a_anm_bcks_tbl[] = {
         TORIPOST_BCK_POST_GET,
         TORIPOST_BCK_POST_PUTOUT,
@@ -573,65 +591,70 @@ void daObjTpost_c::setAnm(s8 param_1, bool param_2) {
     };
     static const dLib_anm_prm_c a_anm_prm_tbl[] = {
         {
+            // Unused entry
             /* mBckIdx     */ -1,
             /* mNextPrmIdx */ -1,
             /* field_0x02  */ 0,
             /* mMorf       */ 8.0f,
             /* mPlaySpeed  */ 1.0f,
-            /* mLoopMode   */ J3DFrameCtrl::LOOP_REPEAT_e
+            /* mLoopMode   */ J3DFrameCtrl::EMode_LOOP
         },
         {
-            /* mBckIdx     */ 0,
+            // AnmPrm_POST_GET0
+            /* mBckIdx     */ BckIdx_POST_GET,
             /* mNextPrmIdx */ -1,
             /* field_0x02  */ 0,
             /* mMorf       */ 8.0f,
             /* mPlaySpeed  */ 0.0f,
-            /* mLoopMode   */ J3DFrameCtrl::LOOP_ONCE_e
+            /* mLoopMode   */ J3DFrameCtrl::EMode_NONE
         },
         {
-            /* mBckIdx     */ 0,
+            // AnmPrm_POST_GET1
+            /* mBckIdx     */ BckIdx_POST_GET,
             /* mNextPrmIdx */ -1,
             /* field_0x02  */ 0,
             /* mMorf       */ 8.0f,
             /* mPlaySpeed  */ 1.0f,
-            /* mLoopMode   */ J3DFrameCtrl::LOOP_ONCE_e
+            /* mLoopMode   */ J3DFrameCtrl::EMode_NONE
         },
         {
-            /* mBckIdx     */ 1,
+            // AnmPrm_POST_PUTOUT
+            /* mBckIdx     */ BckIdx_POST_PUTOUT,
             /* mNextPrmIdx */ -1,
             /* field_0x02  */ 0,
             /* mMorf       */ 8.0f,
             /* mPlaySpeed  */ 1.0f,
-            /* mLoopMode   */ J3DFrameCtrl::LOOP_ONCE_e
+            /* mLoopMode   */ J3DFrameCtrl::EMode_NONE
         },
         {
-            /* mBckIdx     */ 2,
+            // AnmPrm_POST_WAIT
+            /* mBckIdx     */ BckIdx_POST_WAIT,
             /* mNextPrmIdx */ -1,
             /* field_0x02  */ 0,
             /* mMorf       */ 8.0f,
             /* mPlaySpeed  */ 1.0f,
-            /* mLoopMode   */ J3DFrameCtrl::LOOP_REPEAT_e
+            /* mLoopMode   */ J3DFrameCtrl::EMode_LOOP
         },
     };
 
-    if(param_1 != 5) {
-        field_0x6C9 = param_1;
+    if(anmPrmIdx != AnmPrm_NULL) {
+        mAnmPrmIdx = anmPrmIdx;
     }
 
-    if(field_0x6C8 == 0 && mMorf->getFrame() == 1.0f) {
+    if(mBckIdx == BckIdx_POST_GET && mMorf->getFrame() == 1.0f) {
         mDoAud_seStart(JA_SE_OBJ_POST_EAT_LUGGAGE);
     }
 
-    if(field_0x6C8 == 1) {
+    if(mBckIdx == BckIdx_POST_PUTOUT) {
         cXyz scale;
         scale.setall(1.0f);
         if(mMorf->getFrame() == 1.0f) {
-            dComIfGp_particle_set(0x8190, &current.pos, &current.angle, &scale);
+            dComIfGp_particle_set(dPa_name::ID_SCENE_8190, &current.pos, &current.angle, &scale);
             mDoAud_seStart(JA_SE_OBJ_POST_LUGGAGE_OUT);
         }
     }
 
-    dLib_bcks_setAnm(m_arc_name, mMorf, &field_0x6C8, &field_0x6C9, &field_0x6CA, a_anm_bcks_tbl, a_anm_prm_tbl, param_2);
+    dLib_bcks_setAnm(m_arc_name, mMorf, &mBckIdx, &mAnmPrmIdx, &mOldAnmPrmIdx, a_anm_bcks_tbl, a_anm_prm_tbl, param_2);
 }
 
 /* 0000100C-00001094       .text setMtx__12daObjTpost_cFv */
@@ -647,33 +670,33 @@ void daObjTpost_c::setMtx() {
 /* 00001094-000010E0       .text modeWaitInit__12daObjTpost_cFv */
 void daObjTpost_c::modeWaitInit() {
     field_0x8F0 = 1;
-    if(mNumReadable) {
-        setAnm(4, false);
+    if(mNumReadable != 0) {
+        setAnm(AnmPrm_POST_WAIT, false);
     }
     else {
-        setAnm(1, false);
+        setAnm(AnmPrm_POST_GET0, false);
     }
 }
 
 /* 000010E0-00001188       .text modeWait__12daObjTpost_cFv */
 void daObjTpost_c::modeWait() {
-    if(mNumReadable) {
-        setAnm(4, false);
+    if(mNumReadable != 0) {
+        setAnm(AnmPrm_POST_WAIT, false);
     }
     else {
-        setAnm(1, false);
+        setAnm(AnmPrm_POST_GET0, false);
     }
 
     if(field_0x8F4) {
-        modeProc(PROC_INIT, 1);
+        modeProcInit(MODE_TALK);
     }
     else {
         if(field_0x8F5) {
-            modeProc(PROC_INIT, 2);
+            modeProcInit(MODE_TALK_XY);
         }
         else {
             if(checkTalk()) {
-                field_0x8F7 = 2;
+                eventSet(2);
             }
         }
     }
@@ -681,18 +704,18 @@ void daObjTpost_c::modeWait() {
 
 /* 00001188-000011B0       .text modeTalkInit__12daObjTpost_cFv */
 void daObjTpost_c::modeTalkInit() {
-    setAnm(1, false);
+    setAnm(AnmPrm_POST_GET0, false);
 }
 
 /* 000011B0-00001240       .text modeTalk__12daObjTpost_cFv */
 void daObjTpost_c::modeTalk() {
     if(talk(1) == fopMsgStts_BOX_CLOSED_e) {
         if(field_0x8E9) {
-            modeProc(PROC_INIT, 3);
+            modeProcInit(MODE_RECEIVE);
             field_0x8E9 = 0;
         }
         else {
-            modeProc(PROC_INIT, 0);
+            modeProcInit(MODE_WAIT);
         }
 
         dComIfGp_event_reset();
@@ -702,7 +725,7 @@ void daObjTpost_c::modeTalk() {
 
 /* 00001240-0000129C       .text modeTalkXYInit__12daObjTpost_cFv */
 void daObjTpost_c::modeTalkXYInit() {
-    setAnm(1, false);
+    setAnm(AnmPrm_POST_GET0, false);
     mPreItemNo = dComIfGp_event_getPreItemNo();
     field_0x8DC = l_HIO.field_0x14;
     field_0x8E0 = l_HIO.field_0x16;
@@ -711,16 +734,15 @@ void daObjTpost_c::modeTalkXYInit() {
 /* 0000129C-00001490       .text modeTalkXY__12daObjTpost_cFv */
 void daObjTpost_c::modeTalkXY() {
     daPy_py_c* player = daPy_getPlayerActorClass();
-    if(field_0x6C9 == 3) {
+    if(isAnm(AnmPrm_POST_PUTOUT)) {
         if(field_0x8EA != 0) {
             field_0x8E4 = 10;
             field_0x8EA = 0;
         }
 
         if(field_0x8E4 != -1 && cLib_calcTimer(&field_0x8E4) == 0) {
-            player->mDemo.setOriginalDemoType();
-            player->mDemo.setParam0(0);
-            player->mDemo.setDemoMode(0x18);
+            player->changeOriginalDemo();
+            player->changeDemoMode(daPy_demo_c::DEMO_SURPRISED_e);
 
             field_0x8E4 = -1;
         }
@@ -731,24 +753,23 @@ void daObjTpost_c::modeTalkXY() {
             case 0xCF0:
             case 0xCF1:
                 if(player->getBaseAnimeFrameRate() == 0.0f) {
-                    player->mDemo.setOriginalDemoType();
-                    player->mDemo.setParam0(0);
-                    player->mDemo.setDemoMode(1);
+                    player->changeOriginalDemo();
+                    player->changeDemoMode(daPy_demo_c::DEMO_N_WAIT_e);
                 }
 
                 break;
         }
     }
 
-    if(field_0x6C9 == 1 && dComIfGp_evmng_ChkPresentEnd() && cLib_calcTimer(&field_0x8E0) == 0) {
+    if(isAnm(AnmPrm_POST_GET0) && dComIfGp_evmng_ChkPresentEnd() && cLib_calcTimer(&field_0x8E0) == 0) {
         dComIfGp_evmng_CancelPresent();
-        setAnm(2, false);
+        setAnm(AnmPrm_POST_GET1, false);
     }
 
-    if(field_0x6C9 == 2 || field_0x6C9 == 3) {
+    if(isAnm(AnmPrm_POST_GET1) || isAnm(AnmPrm_POST_PUTOUT)) {
         if(mMorf->isStop()) {
             if(cLib_calcTimer(&field_0x8DC) == 0 && talk(1) == fopMsgStts_BOX_CLOSED_e) {
-                modeProc(PROC_INIT, 0);
+                modeProcInit(MODE_WAIT);
                 dComIfGp_event_reset();
                 field_0x8F5 = 0;
             }
@@ -759,13 +780,13 @@ void daObjTpost_c::modeTalkXY() {
 /* 00001490-000014D4       .text modeReceiveInit__12daObjTpost_cFv */
 void daObjTpost_c::modeReceiveInit() {
     dComIfGp_event_reset();
-    field_0x8F7 = 3;
-    setAnm(1, false);
+    eventSet(3);
+    setAnm(AnmPrm_POST_GET0, false);
 }
 
 /* 000014D4-000014FC       .text modeReceive__12daObjTpost_cFv */
 void daObjTpost_c::modeReceive() {
-    modeProc(PROC_INIT, 4);
+    modeProcInit(MODE_RECEIVE_DEMO);
 }
 
 /* 000014FC-00001500       .text modeReceiveDemoInit__12daObjTpost_cFv */
@@ -781,13 +802,13 @@ void daObjTpost_c::modeReceiveDemo() {
         dComIfGp_event_reset();
 
         if(mNumReadable != 0) {
-            modeProc(PROC_INIT, 1);
-            field_0x8F7 = 1;
+            modeProcInit(MODE_TALK);
+            eventSet(1);
             field_0x8EB = 1;
             field_0x8F0 += 1;
         }
         else {
-            modeProc(PROC_INIT, 0);
+            modeProcInit(MODE_WAIT);
             field_0x8F0 = 1;
         }
     }
@@ -851,7 +872,7 @@ bool daObjTpost_c::_execute() {
     checkOrder();
     setAttention();
     setCollision(40.0f, 140.0f);
-    modeProc(PROC_EXEC, 5);
+    modeProc(PROC_EXEC, MODE_NULL);
 
     if(dComIfGp_event_runCheck() && !mEventCut.cutProc()) {
         cutProc();
@@ -870,7 +891,7 @@ bool daObjTpost_c::_execute() {
     mMorf->play(0, 0, 0);
     mMorf->calc();
     setMtx();
-    setAnm(5, false);
+    setAnm(AnmPrm_NULL, false);
 
     return 0;
 }
@@ -892,29 +913,29 @@ bool daObjTpost_c::_draw() {
     mMorf->entryDL();
     dComIfGd_setSimpleShadow2(&current.pos, mAcch.GetGroundH(), 40.0f, mAcch.m_gnd, shape_angle.y, 1.0f, 0);
 
-    return 1;
+    return true;
 }
 
 /* 00001980-00001BA4       .text createInit__12daObjTpost_cFv */
 void daObjTpost_c::createInit() {
     if(dComIfGs_isSymbol(2)) {
-        dLetter_autoStock(0xB503);
+        dLetter_autoStock(dSv_event_flag_c::LETTER_KOMALIS_FATHER);
     }
 
     if(dComIfGs_checkGetItem(dItem_BOMB_BAG_e)) {
-        dLetter_autoStock(0x7D03);
+        dLetter_autoStock(dSv_event_flag_c::LETTER_BOMBS_AD);
     }
 
-    if(dLetter_isDelivery(dSv_evtBit_c::LETTER_BAITOS_MOM) && dComIfGs_isStageBossEnemy(dSv_save_c::STAGE_ET)) {
-        dLetter_autoStock(0x7C03);
+    if(dLetter_isDelivery(dSv_event_flag_c::LETTER_BAITOS_MOM) && dComIfGs_isStageBossEnemy(dSv_save_c::STAGE_ET)) {
+        dLetter_autoStock(dSv_event_flag_c::LETTER_BAITO);
     }
 
-    if(dComIfGs_isEventBit(0x1E80)) {
-        dLetter_autoStock(0x7B03);
+    if(dComIfGs_isEventBit(dSv_event_flag_c::UNK_1E80)) {
+        dLetter_autoStock(dSv_event_flag_c::LETTER_ORCA);
     }
 
     if(dComIfGs_getWalletSize() == 1 || dComIfGs_getWalletSize() == 2) {
-        dLetter_autoStock(0x7A03);
+        dLetter_autoStock(dSv_event_flag_c::LETTER_ROCK_SPIRE_SHOP_AD);
     }
 
     field_0x8F0 = 1;
@@ -925,7 +946,7 @@ void daObjTpost_c::createInit() {
     attention_info.distances[fopAc_Attn_TYPE_SPEAK_e] = 6;
     attention_info.flags = fopAc_Attn_LOCKON_TALK_e | fopAc_Attn_ACTION_SPEAK_e | fopAc_Attn_TALKFLAG_CHECK_e;
 
-    setAnm(1, false);
+    setAnm(AnmPrm_POST_GET0, false);
     setMtx();
     mMorf->calc();
 
@@ -938,10 +959,10 @@ void daObjTpost_c::createInit() {
     mCyl.SetStts(&mStts);
 
     mPayType = checkSendPrice();
-    modeProc(PROC_INIT, 0);
+    modeProcInit(MODE_WAIT);
 
     mAcchCir.SetWall(30.0f, 30.0f);
-    mAcch.Set(&current.pos, &old.pos, this, 1, &mAcchCir, &speed);
+    mAcch.Set(fopAcM_GetPosition_p(this), fopAcM_GetOldPosition_p(this),  this, 1, &mAcchCir, fopAcM_GetSpeed_p(this));
     mAcch.SetRoofNone();
     gravity = -4.5f;
 
@@ -954,11 +975,11 @@ void daObjTpost_c::getArg() {
 }
 
 /* 00001BA8-00001D88       .text _create__12daObjTpost_cFv */
-int daObjTpost_c::_create() {
+cPhs_State daObjTpost_c::_create() {
     fopAcM_SetupActor(this, daObjTpost_c);
 
     getArg();
-    int step = dComIfG_resLoad(&mPhs, m_arc_name);
+    cPhs_State step = dComIfG_resLoad(&mPhs, m_arc_name);
     if(step == cPhs_COMPLEATE_e) {
         if(fopAcM_entrySolidHeap(this, createHeap_CB, 0x7E0) == 0) {
             return cPhs_ERROR_e;
@@ -977,7 +998,7 @@ bool daObjTpost_c::_delete() {
 }
 
 /* 000020C4-000020E4       .text daObjTpostCreate__FPv */
-static int daObjTpostCreate(void* i_this) {
+static cPhs_State daObjTpostCreate(void* i_this) {
     return static_cast<daObjTpost_c*>(i_this)->_create();
 }
 
@@ -1019,7 +1040,7 @@ actor_process_profile_definition g_profile_OBJ_TORIPOST = {
     /* SizeOther    */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,
-    /* Priority     */ 0x01B3,
+    /* Priority     */ PRIO_OBJ_TORIPOST,
     /* Actor SubMtd */ &daObjTpostMethodTable,
     /* Status       */ 0x18 | fopAcStts_SHOWMAP_e | fopAcStts_CULL_e | fopAcStts_UNK40000_e | fopAcStts_UNK200000_e,
     /* Group        */ fopAc_ACTOR_e,

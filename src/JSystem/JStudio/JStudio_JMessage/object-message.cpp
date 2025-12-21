@@ -3,6 +3,8 @@
 // Translation Unit: object-message.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/JStudio/JStudio_JMessage/object-message.h"
 #include "dolphin/types.h"
 
@@ -21,6 +23,8 @@ void JStudio_JMessage::TAdaptor_message::adaptor_do_MESSAGE(JStudio::data::TEOpe
     switch (operation) {
     case JStudio::data::TEOD_Unknown_19:
         mControl->setMessageCode(*(u32*)param_2);
+        break;
+    default:
         break;
     }
 }

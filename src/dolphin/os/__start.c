@@ -1,9 +1,11 @@
 #include "stdlib.h"
 #include "global.h"
 #include "dolphin/os/OS.h"
+#include <string.h>
 #include "dolphin/os/__start.h"
 
 void DBInit();
+static void __init_registers(void);
 
 SECTION_INIT void __check_pad3(void) {
     if ((*(u16*)0x800030E4 & 0xEEF) == 0xEEF) {
@@ -11,7 +13,8 @@ SECTION_INIT void __check_pad3(void) {
     }
 }
 
-SECTION_INIT asm void __start(void) {
+SECTION_INIT ASM void __start(void) {
+#ifdef __MWERKS__
     // clang-format off
     nofralloc
 
@@ -112,9 +115,10 @@ lbl_8000329C:
     bl main
     b exit
     // clang-format on
+#endif
 }
 
-asm static void __init_registers(void)
+ASM static void __init_registers(void)
 {
 #ifdef __MWERKS__
     nofralloc
@@ -165,7 +169,7 @@ void __init_data(void)
     }
 }
 
-asm void __init_hardware() {
+ASM void __init_hardware() {
 #ifdef __MWERKS__ // clang-format off
     nofralloc
     mfmsr r0
@@ -179,7 +183,7 @@ asm void __init_hardware() {
 #endif // clang-format on
 }
 
-asm void __flush_cache(void* addr, u32 size)
+ASM void __flush_cache(void* addr, u32 size)
 {
 #ifdef __MWERKS__
     nofralloc

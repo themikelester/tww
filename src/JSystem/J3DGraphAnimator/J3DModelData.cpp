@@ -3,6 +3,8 @@
 // Translation Unit: J3DModelData.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/J3DGraphAnimator/J3DModelData.h"
 #include "JSystem/J3DGraphAnimator/J3DShapeTable.h"
 #include "JSystem/JUtility/JUTNameTab.h"
@@ -153,6 +155,8 @@ bool J3DModelData::isDeformablePositionFormat() const {
         case GX_VA_POS:
             if (vtxAttr->mCompType == GX_F32 && vtxAttr->mCompCnt == GX_POS_XYZ)
                 return true;
+            break;
+        default:
             break;
         }
     }

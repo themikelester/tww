@@ -3,6 +3,8 @@
 // Translation Unit: J2DWindow.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/J2DGraph/J2DWindow.h"
 #include "JSystem/JSupport/JSURandomInputStream.h"
 #include "JSystem/JUtility/TColor.h"
@@ -205,14 +207,14 @@ void J2DWindow::drawSelf(f32 x, f32 y) {
 
 /* 802D2190-802D2288       .text drawSelf__9J2DWindowFffPA3_A4_f */
 void J2DWindow::drawSelf(f32 x, f32 y, Mtx *pMtx) {
-    JGeometry::TBox2<f32> screenBounds = mScreenBounds;
-    screenBounds.addPos(JGeometry::TVec2<f32>(x, y));
+    JGeometry::TBox2<f32> globalBounds = mGlobalBounds;
+    globalBounds.addPos(JGeometry::TVec2<f32>(x, y));
 
-    if (screenBounds.getWidth() >= mTextureWidth && screenBounds.getHeight() >= mTextureHeight) {
+    if (globalBounds.getWidth() >= mTextureWidth && globalBounds.getHeight() >= mTextureHeight) {
         Mtx m;
         MTXConcat(*pMtx, mDrawMtx, m);
         GXLoadPosMtxImm(m, GX_PNMTX0);
-        draw_private(screenBounds, mWindowBox);
+        draw_private(globalBounds, mWindowBox);
     }
 
     clip(mWindowBox);
@@ -353,10 +355,6 @@ void J2DWindow::drawContentsTexture(f32 x0, f32 y0, f32 w, f32 h) {
 
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_U16, 0xf);
     GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 0);
-}
-
-static inline void GXSetTexCoordGen(GXTexCoordID dst, GXTexGenType type, GXTexGenSrc src, u32 mtx) {
-    GXSetTexCoordGen2(dst, type, src, mtx, GX_FALSE, GX_PTIDENTITY);
 }
 
 /* 802D29F4-802D2D8C       .text setTevMode__9J2DWindowFP10JUTTextureQ28JUtility6TColorQ28JUtility6TColor */

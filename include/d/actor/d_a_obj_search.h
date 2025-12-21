@@ -46,9 +46,9 @@ namespace daObj_Search {
         void attr() const;
         void SetArgData();
         void CreateInit();
-        s32 _create();
+        cPhs_State _create();
         void smoke_set(float, int);
-        BOOL _execute();
+        bool _execute();
         void check_bk_control();
         void set_mtx_base();
         void set_mtx_light_A();
@@ -60,8 +60,8 @@ namespace daObj_Search {
         void player_check();
         void set_path_info();
         void is_path_info();
-        BOOL _draw();
-        BOOL _delete();
+        bool _draw();
+        bool _delete();
         BOOL _isdelete();
     
     public:
@@ -79,7 +79,7 @@ namespace daObj_Search {
     };
 
     namespace Mthd {
-        s32 Create(void*);
+        cPhs_State Create(void*);
         BOOL Delete(void*);
         BOOL Execute(void*);
         BOOL Draw(void*);

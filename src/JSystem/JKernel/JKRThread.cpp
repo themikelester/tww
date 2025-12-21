@@ -3,8 +3,11 @@
 // Translation Unit: JKRThread.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/JKernel/JKRThread.h"
 #include "JSystem/JUtility/JUTAssert.h"
+#include "JSystem/JUtility/JUTConsole.h"
 #include "dolphin/types.h"
 
 JSUList<JKRThread> JKRThread::sThreadList;
@@ -25,7 +28,7 @@ JKRThread::JKRThread(u32 stack_size, int message_count, int param_3) : mThreadLi
     mThreadRecord = (OSThread*)JKRAllocFromHeap(mHeap, sizeof(OSThread), 0x20);
 
     void* stackBase = (void*)((int)mStackMemory + mStackSize);
-    OSCreateThread(mThreadRecord, start, this, stackBase, mStackSize, param_3, 1);
+    OSCreateThread(mThreadRecord, (void*)start, this, stackBase, mStackSize, param_3, 1);
 
     mMessageCount = message_count;
     mMessages = (OSMessage*)JKRAllocFromHeap(mHeap, mMessageCount * sizeof(OSMessage), 0);
@@ -122,7 +125,29 @@ void JKRThreadSwitch::callback(OSThread* current, OSThread* next) {
 
         if (thread->getThreadRecord() == next) {
             if (sManager->mSetNextHeap) {
-                thread->getCurrentHeap()->becomeCurrentHeap();
+                JKRHeap* next_heap = thread->getCurrentHeap();
+#if VERSION == VERSION_DEMO
+                if (!next_heap) {
+                    next_heap = JKRHeap::getCurrentHeap();
+                } else if (!JKRHeap::getRootHeap()->isSubHeap(next_heap)) {
+                    switch (thread->getCurrentHeapError()) {
+                    case 0:
+                        JUT_ASSERT(272, FALSE &&"JKRThreadSwitch: currentHeap destroyed.");
+                        break;
+                    case 1:
+                        JUTWarningConsole("JKRThreadSwitch: currentHeap destroyed.\n");
+                        next_heap = JKRHeap::getCurrentHeap();
+                        break;
+                    case 2:
+                        next_heap = JKRHeap::getCurrentHeap();
+                        break;
+                    case 3:
+                        next_heap = JKRHeap::getSystemHeap();
+                        break;
+                    }
+                }
+#endif
+                next_heap->becomeCurrentHeap();
             }
         }
     }

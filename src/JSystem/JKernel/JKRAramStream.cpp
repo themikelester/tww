@@ -3,6 +3,8 @@
 // Translation Unit: JKRAramStream.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/JKernel/JKRAramStream.h"
 #include "JSystem/JKernel/JKRAramPiece.h"
 #include "JSystem/JSupport/JSUFileStream.h"
@@ -47,6 +49,8 @@ void* JKRAramStream::run() {
             break;
         case JKRAramStreamCommand::WRITE:
             writeToAram(command);
+            break;
+        default:
             break;
         }
     }
@@ -197,4 +201,6 @@ JKRAramStreamCommand::JKRAramStreamCommand() {
     mAllocatedTransferBuffer = false;
 }
 
-static void dummy(JSURandomInputStream* stream) { stream->getAvailable(); }
+static void dummy(JSURandomInputStream* stream) {
+    stream->getAvailable();
+}

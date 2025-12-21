@@ -10,7 +10,6 @@ void GXSetTevIndirect(GXTevStageID tevStage, GXIndTexStageID texStage, GXIndTexF
                       GXIndTexBiasSel biasSel, GXIndTexMtxID mtxID, GXIndTexWrap wrapS,
                       GXIndTexWrap wrapT, u8 addPrev, u8 utcLod, GXIndTexAlphaSel alphaSel) {
     u32 field = 0;
-    u32 stage = tevStage + 0x10;
 
     GX_BITFIELD_SET(field, 30, 2, texStage);
     GX_BITFIELD_SET(field, 28, 2, texFmt);
@@ -21,18 +20,19 @@ void GXSetTevIndirect(GXTevStageID tevStage, GXIndTexStageID texStage, GXIndTexF
     GX_BITFIELD_SET(field, 13, 3, wrapT);
     GX_BITFIELD_SET(field, 12, 1, utcLod);
     GX_BITFIELD_SET(field, 11, 1, addPrev);
-    GX_BITFIELD_SET(field, 0, 8, stage);
+    GX_BITFIELD_SET(field, 0, 8, tevStage + 0x10);
 
     GXFIFO.u8 = 0x61;
     GXFIFO.s32 = field;
 
-    __GXData->bpSentNot = 0;
+    gx->bpSentNot = 0;
 }
 
 void GXSetIndTexMtx(GXIndTexMtxID mtxID, f32 offset[6], s8 scale_exp) {
     u32 val;
     u32 field;
     f32 mtx2[6];
+    u32 stack_padding[6];
 
     scale_exp += 17;
 
@@ -82,7 +82,7 @@ void GXSetIndTexMtx(GXIndTexMtxID mtxID, f32 offset[6], s8 scale_exp) {
     GXFIFO.u8 = 0x61;
     GXFIFO.s32 = field;
 
-    __GXData->bpSentNot = 0;
+    gx->bpSentNot = 0;
 }
 
 void GXSetIndTexCoordScale(GXIndTexStageID texStage, GXIndTexScale scaleS, GXIndTexScale scaleT) {
@@ -90,7 +90,7 @@ void GXSetIndTexCoordScale(GXIndTexStageID texStage, GXIndTexScale scaleS, GXInd
 
     switch (texStage) {
     case GX_INDTEXSTAGE0:
-        data = __GXData;
+        data = gx;
         GX_BITFIELD_SET(data->IndTexScale0, 28, 4, scaleS);
         GX_BITFIELD_SET(data->IndTexScale0, 24, 4, scaleT);
         GX_BITFIELD_SET(data->IndTexScale0, 0, 8, 0x25);
@@ -98,7 +98,7 @@ void GXSetIndTexCoordScale(GXIndTexStageID texStage, GXIndTexScale scaleS, GXInd
         GXFIFO.s32 = data->IndTexScale0;
         break;
     case GX_INDTEXSTAGE1:
-        data = __GXData;
+        data = gx;
         GX_BITFIELD_SET(data->IndTexScale0, 20, 4, scaleS);
         GX_BITFIELD_SET(data->IndTexScale0, 16, 4, scaleT);
         GX_BITFIELD_SET(data->IndTexScale0, 0, 8, 0x25);
@@ -106,7 +106,7 @@ void GXSetIndTexCoordScale(GXIndTexStageID texStage, GXIndTexScale scaleS, GXInd
         GXFIFO.s32 = data->IndTexScale0;
         break;
     case GX_INDTEXSTAGE2:
-        data = __GXData;
+        data = gx;
         GX_BITFIELD_SET(data->IndTexScale1, 28, 4, scaleS);
         GX_BITFIELD_SET(data->IndTexScale1, 24, 4, scaleT);
         GX_BITFIELD_SET(data->IndTexScale1, 0, 8, 0x26);
@@ -114,7 +114,7 @@ void GXSetIndTexCoordScale(GXIndTexStageID texStage, GXIndTexScale scaleS, GXInd
         GXFIFO.s32 = data->IndTexScale1;
         break;
     case GX_INDTEXSTAGE3:
-        data = __GXData;
+        data = gx;
         GX_BITFIELD_SET(data->IndTexScale1, 20, 4, scaleS);
         GX_BITFIELD_SET(data->IndTexScale1, 16, 4, scaleT);
         GX_BITFIELD_SET(data->IndTexScale1, 0, 8, 0x26);
@@ -123,50 +123,36 @@ void GXSetIndTexCoordScale(GXIndTexStageID texStage, GXIndTexScale scaleS, GXInd
         break;
     }
 
-    __GXData->bpSentNot = 0;
+    gx->bpSentNot = 0;
 }
 
 void GXSetIndTexOrder(GXIndTexStageID stage, GXTexCoordID coord, GXTexMapID map) {
-    GXData* data;
-
-    if (map == 0xFF) {
-        map = GX_TEXMAP0;
-    }
-
-    if (coord == 0xFF) {
-        coord = GX_TEXCOORD0;
-    }
-
     switch (stage) {
     case GX_INDTEXSTAGE0:
-        data = __GXData;
-        GX_BITFIELD_SET(data->iref, 29, 3, map);
-        GX_BITFIELD_SET(data->iref, 26, 3, coord);
+        GX_BITFIELD_SET(gx->iref, 29, 3, map);
+        GX_BITFIELD_SET(gx->iref, 26, 3, coord);
         break;
     case GX_INDTEXSTAGE1:
-        data = __GXData;
-        GX_BITFIELD_SET(data->iref, 23, 3, map);
-        GX_BITFIELD_SET(data->iref, 20, 3, coord);
+        GX_BITFIELD_SET(gx->iref, 23, 3, map);
+        GX_BITFIELD_SET(gx->iref, 20, 3, coord);
         break;
     case GX_INDTEXSTAGE2:
-        data = __GXData;
-        GX_BITFIELD_SET(data->iref, 17, 3, map);
-        GX_BITFIELD_SET(data->iref, 14, 3, coord);
+        GX_BITFIELD_SET(gx->iref, 17, 3, map);
+        GX_BITFIELD_SET(gx->iref, 14, 3, coord);
         break;
     case GX_INDTEXSTAGE3:
-        data = __GXData;
-        GX_BITFIELD_SET(data->iref, 11, 3, map);
-        GX_BITFIELD_SET(data->iref, 8, 3, coord);
+        GX_BITFIELD_SET(gx->iref, 11, 3, map);
+        GX_BITFIELD_SET(gx->iref, 8, 3, coord);
         break;
     }
 
     GXFIFO.u8 = 0x61;
-    GXFIFO.s32 = __GXData->iref;
+    GXFIFO.s32 = gx->iref;
     GXSetWasteFlags();
 }
 
 void GXSetNumIndStages(u8 num) {
-    GXData* data = __GXData;
+    GXData* data = gx;
     GX_BITFIELD_SET(data->genMode, 13, 3, num);
     data->dirtyState |= GX_DIRTY_BP_MASK | GX_DIRTY_GEN_MODE;
 }
@@ -179,7 +165,7 @@ void GXSetTevDirect(GXTevStageID stage) {
 void __GXUpdateBPMask(void) {}
 
 void __GXSetIndirectMask(u32 mask) {
-    GXData* data = __GXData;
+    GXData* data = gx;
 
     GX_BITFIELD_SET(data->bpMask, 24, 8, mask);
     GXFIFO.u8 = 0x61;
@@ -189,6 +175,6 @@ void __GXSetIndirectMask(u32 mask) {
 
 void __GXFlushTextureState(void) {
     GXFIFO.u8 = 0x61;
-    GXFIFO.s32 = __GXData->bpMask;
-    __GXData->bpSentNot = 0;
+    GXFIFO.s32 = gx->bpMask;
+    gx->bpSentNot = 0;
 }

@@ -2,6 +2,21 @@
   // Use Ctrl+Shift+B to run build tasks.
   // Or "Run Build Task" in the Command Palette.
   "version": "2.0.0",
+  "inputs": [
+    {
+        "id": "gameVersion",
+        "type": "pickString",
+        "options": [
+            "D44J01",
+            "GZLJ01",
+            "GZLE01",
+            "GZLP01",
+            "D44J01 --debug --map",
+        ],
+        "default": "GZLE01",
+        "description": "Game version to build."
+    },
+  ],
   "tasks": [
     {
       "label": "ninja",
@@ -11,6 +26,18 @@
         "kind": "build",
         "isDefault": true
       }
+    },
+    {
+      "label": "configure",
+      "type": "shell",
+      "command": "${command:python.interpreterPath} configure.py --version ${input:gameVersion}",
+      "problemMatcher": [],
+    },
+    {
+      "label": "ninja changes_all",
+      "type": "shell",
+      "command": "ninja changes_all",
+      "problemMatcher": [],
     },
   ]
 }

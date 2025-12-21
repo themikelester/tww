@@ -15,12 +15,12 @@ public:
     void getPhaseP() {}
     void setResFlag(unsigned char) {}
 
-    s32 _create();
+    cPhs_State _create();
     void createHeap();
     void createInit();
-    BOOL _delete();
-    BOOL _draw();
-    BOOL _execute();
+    bool _delete();
+    bool _draw();
+    bool _execute();
     void executeCommon();
     void executeSetMode(unsigned char);
     void executeWaitInit();

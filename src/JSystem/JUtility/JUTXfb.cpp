@@ -3,6 +3,8 @@
 // Translation Unit: JUTXfb.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/JUtility/JUTXfb.h"
 #include "JSystem/JKernel/JKRHeap.h"
 #include "JSystem/JUtility/JUTAssert.h"
@@ -25,19 +27,19 @@ void JUTXfb::common_init(int bufNum) {
 }
 
 /* 802C8224-802C82CC       .text __ct__6JUTXfbFPC16_GXRenderModeObjP7JKRHeapQ26JUTXfb10EXfbNumber */
-JUTXfb::JUTXfb(const _GXRenderModeObj* pObj, JKRHeap* pHeap, JUTXfb::EXfbNumber xfbNum) {
+JUTXfb::JUTXfb(const GXRenderModeObj* pObj, JKRHeap* pHeap, JUTXfb::EXfbNumber xfbNum) {
     common_init(xfbNum);
 
     if (pObj) {
         initiate(pObj->fb_width, pObj->xfb_height, pHeap, xfbNum);
     } else {
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
         GXRenderModeObj* obj = JUTVideo::getManager()->getRenderMode();
         initiate(obj->fb_width, obj->xfb_height, pHeap, xfbNum);
 #else
-        u16 fb_width = JUTVideo::getManager()->getFbWidth();
-        u16 efb_height = JUTVideo::getManager()->getEfbHeight();
-        u16 xfb_height = JUTVideo::getManager()->getXfbHeight();
+        u16 fb_width = JUTVideo::getManager()->getRenderMode()->fb_width;
+        u16 efb_height = (u32)JUTVideo::getManager()->getRenderMode()->efb_height;
+        u16 xfb_height = JUTVideo::getManager()->getRenderMode()->xfb_height;
         f32 scale_factor = GXGetYScaleFactor(efb_height, xfb_height);
         u16 xfb_lines = GXGetNumXfbLines(efb_height, scale_factor);
 
@@ -62,8 +64,8 @@ void JUTXfb::delXfb(int xfbIdx) {
 }
 
 /* 802C837C-802C8410       .text createManager__6JUTXfbFPC16_GXRenderModeObjP7JKRHeapQ26JUTXfb10EXfbNumber */
-JUTXfb* JUTXfb::createManager(const _GXRenderModeObj* pObj, JKRHeap* pHeap, JUTXfb::EXfbNumber xfbNum) {
-    JUT_CONFIRM(VERSION_SELECT(198, 203, 203), sManager == 0);
+JUTXfb* JUTXfb::createManager(const GXRenderModeObj* pObj, JKRHeap* pHeap, JUTXfb::EXfbNumber xfbNum) {
+    JUT_CONFIRM(VERSION_SELECT(198, 198, 203, 203), sManager == NULL);
     if (sManager == NULL) {
         sManager = new JUTXfb(pObj, pHeap, xfbNum);
     }
@@ -72,7 +74,19 @@ JUTXfb* JUTXfb::createManager(const _GXRenderModeObj* pObj, JKRHeap* pHeap, JUTX
 
 /* 802C8410-802C8468       .text destroyManager__6JUTXfbFv */
 void JUTXfb::destroyManager() {
-    JUT_CONFIRM(VERSION_SELECT(339, 344, 344), sManager);
+    /* Compiler bug: Nondeterministically nonmatching */
+    // sManager (a pointer) gets passed to a bool parameter in JUTAssertion::setConfirmMessage.
+    // MWCC is supposed to implicitly convert the pointer to a boolean (0 or 1) value, but due to a
+    // compiler bug (in RemoveRedundantMonadicOp), it sometimes removes the implicit conversion and
+    // incorrectly passes the sManager pointer as-is to the bool. This can result in incorrect
+    // behavior as setConfirmMessage actually checks if the bool is exactly equal to 1, not just
+    // that it's nonzero.
+    // Whether the compiler bug occurs or not depends on the exact memory layout of the compiler's
+    // internal state, and so it's effectively random.
+    // The kiosk demo version of TWW had the bug occur during compilation, while the three retail
+    // versions of the game did not have the bug occur.
+    // There's no consistent way to get it to pick one or the other, so this TU cannot be linked.
+    JUT_CONFIRM(VERSION_SELECT(339, 339, 344, 344), sManager);
     delete sManager;
     sManager = NULL;
 }

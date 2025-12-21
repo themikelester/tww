@@ -13,12 +13,18 @@ class J3DNode;
 
 class daStandItem_c : public fopAc_ac_c {
 public:
+    enum Mode {
+        MODE_CARRY = 0x0,
+        MODE_WAIT = 0x1,
+        MODE_DROP = 0x2,
+    };
+
     int getItemNo() const { return mItemNo; }
 
     bool _delete();
     BOOL CreateHeap();
     void CreateInit();
-    s32 _create();
+    cPhs_State _create();
     void set_mtx();
     bool _execute();
     void itemProc();
@@ -52,10 +58,10 @@ public:
     static const s16 m_bmdidx[12];
     static const s16 m_bckidx[12];
     static const u16 m_heapsize[12];
-    static const u16 m_anim_min_time[12];
-    static const u16 m_anim_max_time[12];
-    static const u16 m_stop_min_time[12];
-    static const u16 m_stop_max_time[12];
+    static const s16 m_anim_min_time[12];
+    static const s16 m_anim_max_time[12];
+    static const s16 m_stop_min_time[12];
+    static const s16 m_stop_max_time[12];
 
 public:
     /* 0x290 */ request_of_phase_process_class mPhsDai;

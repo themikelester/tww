@@ -3,17 +3,19 @@
 // Translation Unit: object-camera.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/JStudio/JStudio_JStage/object-camera.h"
 #include "dolphin/types.h"
 
 namespace JStudio_JStage {
 
 const TAdaptor_camera::TVVOutput TAdaptor_camera::saoVVOutput_[5] = {
-    TVVOutput(7, &JStage::TCamera::JSGSetViewRoll, &JStage::TCamera::JSGGetViewRoll),
-    TVVOutput(6, &JStage::TCamera::JSGSetProjectionFovy, &JStage::TCamera::JSGGetProjectionFovy),
-    TVVOutput(8, &JStage::TCamera::JSGSetProjectionNear, &JStage::TCamera::JSGGetProjectionNear),
-    TVVOutput(9, &JStage::TCamera::JSGSetProjectionFar, &JStage::TCamera::JSGGetProjectionFar),
-    TVVOutput(-1, NULL, NULL),
+    TVVOutput(TECAMERA_7, &JStage::TCamera::JSGSetViewRoll, &JStage::TCamera::JSGGetViewRoll),
+    TVVOutput(TECAMERA_6, &JStage::TCamera::JSGSetProjectionFovy, &JStage::TCamera::JSGGetProjectionFovy),
+    TVVOutput(TECAMERA_8, &JStage::TCamera::JSGSetProjectionNear, &JStage::TCamera::JSGGetProjectionNear),
+    TVVOutput(TECAMERA_9, &JStage::TCamera::JSGSetProjectionFar, &JStage::TCamera::JSGGetProjectionFar),
+    TVVOutput(TE_VALUE_NONE, NULL, NULL),
 };
 
 /* 80277354-802773E8       .text __ct__Q214JStudio_JStage15TAdaptor_cameraFPCQ26JStage7TSystemPQ26JStage7TCamera */
@@ -107,6 +109,8 @@ void TAdaptor_camera::adaptor_do_PARENT(JStudio::data::TEOperationData operation
     case JStudio::data::TEOD_Unknown_18:
         mF0 = (JStage::TObject*)mSystem->JSGFindObject((const char*)p2, JStage::TOBJ_ACTOR_UNK);
         break;
+    default:
+        break;
     }
 }
 
@@ -121,13 +125,15 @@ void TAdaptor_camera::adaptor_do_PARENT_NODE(JStudio::data::TEOperationData oper
     case JStudio::data::TEOD_Unknown_19:
         mF4 = *(u32*)p2;
         break;
+    default:
+        break;
     }
 }
 
 /* 80277814-80277870       .text adaptor_do_PARENT_ENABLE__Q214JStudio_JStage15TAdaptor_cameraFQ37JStudio4data15TEOperationDataPCvUl */
 void TAdaptor_camera::adaptor_do_PARENT_ENABLE(JStudio::data::TEOperationData operation, const void* p2, u32 p3) {
     switch (operation) {
-    case JStudio::data::TEOD_Unknown_02:
+    case JStudio::data::TEOD_Unknown_02: {
         JStage::TObject* parent = NULL;
         u32 idx                 = -1;
         if (*(u32*)p2 != 0) {
@@ -135,6 +141,9 @@ void TAdaptor_camera::adaptor_do_PARENT_ENABLE(JStudio::data::TEOperationData op
             idx    = mF4;
         }
         mObject->JSGSetParent(parent, idx);
+        break;
+    }
+    default:
         break;
     }
 }

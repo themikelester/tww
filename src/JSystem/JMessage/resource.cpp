@@ -3,6 +3,8 @@
 // Translation Unit: resource.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/JMessage/resource.h"
 #include "JSystem/JMessage/data.h"
 #include "JSystem/JUtility/JUTResFont.h"
@@ -60,7 +62,7 @@ namespace JMessage {
 void JMessage::TResourceContainer::SetEncoding_(u8 param_1) {
     mEncoding = param_1;
     u32 r4 = param_1;
-    mIsLeadByteFunc = 0;
+    mIsLeadByteFunc = NULL;
     if (r4 >= 4) {
         return;
     }
@@ -120,13 +122,14 @@ bool JMessage::TParse::parseBlock_next(const void** ppData, u32* pOutSize, u32 f
     case 'INF1':
         mResource->setData_block_info(pHeader);
         break;
-    case 'DAT1':
+    case 'DAT1': {
         mResource->setData_block_messageData((char*)&pHeader[1]);
         TResource* res = mResourceContainer->Get_groupID(mResource->mInfo.get_groupID());
         if (res != mResource && !!(flag & 0x80)) {
             mResourceContainer->Erase_destroy(res);
         }
         break;
+    }
     case 'STR1':
         mResource->setData_block_stringAttribute((char*)&pHeader[1]);
         break;

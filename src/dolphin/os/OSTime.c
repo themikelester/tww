@@ -5,8 +5,9 @@
 #define OS_TIME_WEEK_DAY_MAX 7
 #define OS_TIME_YEAR_DAY_MAX 365
 
-asm OSTime OSGetTime(void) {
+ASM OSTime OSGetTime(void) {
     // clang-format off
+#ifdef __MWERKS__
 	nofralloc
 
 	mftbu r3
@@ -17,15 +18,18 @@ asm OSTime OSGetTime(void) {
     bne OSGetTime
     
     blr
+#endif
     // clang-format on
 }
 
-asm OSTick OSGetTick(void) {
+ASM OSTick OSGetTick(void) {
     // clang-format off
+#ifdef __MWERKS__
 	nofralloc
 
 	mftb r3, 0x10C
 	blr
+#endif
     // clang-format on
 }
 

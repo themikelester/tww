@@ -13,7 +13,10 @@ public:
     fapGm_HIO_c();
     virtual ~fapGm_HIO_c();
 
-    /* 0x04 */ u8 mChildID;
+    void genMessage(JORMContext* ctx);
+
+public:
+    /* 0x04 */ s8 mNo;
     /* 0x05 */ u8 field_0x05;
     /* 0x06 */ u8 mDisplayMeter;
     /* 0x07 */ u8 mDisplayFlag;
@@ -21,7 +24,7 @@ public:
     /* 0x09 */ u8 field_0x09;
     /* 0x0A */ u8 field_0x0a;
     /* 0x0B */ u8 field_0x0b;
-    /* 0x0C */ f32 field_0x0c;
+    /* 0x0C */ f32 mAspectRatio;
     /* 0x10 */ u8 field_0x10;
     /* 0x11 */ u8 field_0x11;
     /* 0x12 */ u8 field_0x12;
@@ -74,5 +77,6 @@ inline bool fapGmHIO_isMenu() { return !!(g_HIO.mDisplayFlag & 0x02); }
 inline bool fapGmHIO_getMeter() { return g_HIO.mDisplayMeter; }
 inline s16 fapGmHIO_getFbWidth() { return g_HIO.mFbWidth; }
 inline s16 fapGmHIO_getEfbHeight() { return g_HIO.mEfbHeight; }
+inline f32 fapGmHIO_getAspectRatio() { return g_HIO.mAspectRatio; }
 
 #endif /* F_AP_GAME_H */

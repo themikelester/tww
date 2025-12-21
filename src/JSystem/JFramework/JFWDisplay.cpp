@@ -3,6 +3,8 @@
 // Translation Unit: JFWDisplay.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/JFramework/JFWDisplay.h"
 #include "JSystem/J2DGraph/J2DOrthoGraph.h"
 #include "JSystem/JUtility/JUTAssert.h"
@@ -31,7 +33,7 @@ u8 clear_z_TX[64] ALIGN_DECL(32) = {
 
 
 /* 802551C0-8025527C       .text ctor_subroutine__10JFWDisplayFPC16_GXRenderModeObjb */
-void JFWDisplay::ctor_subroutine(const _GXRenderModeObj* mode, bool enableAlpha) {
+void JFWDisplay::ctor_subroutine(const GXRenderModeObj* mode, bool enableAlpha) {
     mEnableAlpha = enableAlpha;
     mClamp = 3;
 
@@ -61,7 +63,7 @@ void JFWDisplay::ctor_subroutine(const _GXRenderModeObj* mode, bool enableAlpha)
 }
 
 /* 8025527C-802552EC       .text __ct__10JFWDisplayFPC16_GXRenderModeObjP7JKRHeapQ26JUTXfb10EXfbNumberb */
-JFWDisplay::JFWDisplay(const _GXRenderModeObj* mode, JKRHeap* p_heap, JUTXfb::EXfbNumber xfb_num, bool enableAlpha) {
+JFWDisplay::JFWDisplay(const GXRenderModeObj* mode, JKRHeap* p_heap, JUTXfb::EXfbNumber xfb_num, bool enableAlpha) {
     ctor_subroutine(mode, enableAlpha);
     mXfbManager = JUTXfb::createManager(mode, p_heap, xfb_num);
 }
@@ -75,7 +77,7 @@ JFWDisplay::~JFWDisplay() {
 
 /* 80255354-802553EC       .text createManager__10JFWDisplayFP7JKRHeapQ26JUTXfb10EXfbNumberb */
 JFWDisplay* JFWDisplay::createManager(JKRHeap* p_heap, JUTXfb::EXfbNumber xfb_num, bool enableAlpha) {
-    JUT_CONFIRM(VERSION_SELECT(244, 243, 243), sManager == 0);
+    JUT_CONFIRM(VERSION_SELECT(242, 244, 243, 243), sManager == NULL);
     if(sManager == 0) {
         sManager = new JFWDisplay(0, p_heap, xfb_num, enableAlpha);
     }
@@ -96,18 +98,18 @@ void callDirectDraw() {
 
 /* 80255444-80255528       .text prepareCopyDisp__10JFWDisplayFv */
 void JFWDisplay::prepareCopyDisp() {
-    _GXRenderModeObj* renderObj = JUTVideo::getManager()->getRenderMode();
+    GXRenderModeObj* renderObj = JUTVideo::getManager()->getRenderMode();
     u16 width, height;
     JUTVideo::getManager()->getBounds(width, height);
     u16 xfb_height = JUTVideo::getManager()->getXfbHeight();
-#if VERSION != VERSION_JPN
+#if VERSION > VERSION_JPN
     f32 y_scaleF = GXGetYScaleFactor(height, xfb_height);
 #endif
 
     GXSetCopyClear(mClearColor, mZClear);
     GXSetDispCopySrc(0, 0, width, height);
     GXSetDispCopyDst(width, xfb_height);
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
     GXSetDispCopyYScale(xfb_height / (f32)height);
 #else
     GXSetDispCopyYScale(y_scaleF);
@@ -418,7 +420,7 @@ void JFWDisplay::clearEfb(int param_0, int param_1, int param_2, int param_3, GX
     GXSetChanCtrl(GX_COLOR0A0, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetChanCtrl(GX_COLOR1A1, GX_DISABLE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetNumTexGens(1);
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, 60, GX_DISABLE, 125);
+    GXSetTexCoordGen(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, 60);
     GXLoadTexObj(&clear_z_tobj, GX_TEXMAP0);
     GXSetNumTevStages(1);
     GXSetTevColor(GX_TEVREG0, color);
@@ -497,12 +499,12 @@ void JFWGXAbortAlarmHandler(OSAlarm*, OSContext*) {
     diagnoseGpHang();
     if(JFWAutoAbortGfx != 1) {
         OSReport("自動復帰しません\n");
-        JUT_WARN(VERSION_SELECT(1351, 1350, 1350), "GP FREEZE!");
-        JUT_ASSERT(VERSION_SELECT(1352, 1351, 1351), 0);
+        JUT_WARN(VERSION_SELECT(1349, 1351, 1350, 1350), "GP FREEZE!");
+        JUT_ASSERT(VERSION_SELECT(1350, 1352, 1351, 1351), 0);
     }
     else {
         OSReport("GXAbortFrame() を呼び出し、復帰します\n");
-        JUT_WARN(VERSION_SELECT(1356, 1355, 1355), "GP FREEZE! AUTO RESUME");
+        JUT_WARN(VERSION_SELECT(1354, 1356, 1355, 1355), "GP FREEZE! AUTO RESUME");
         GXAbortFrame();
         GXSetDrawDone();
     }

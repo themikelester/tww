@@ -6,8 +6,9 @@
 #include "SSystem/SComponent/c_phase.h"
 #include "m_Do/m_Do_hostIO.h"
 
-class dPath;
+struct dPath;
 namespace daObj_Search { class Act_c; };
+struct br_s;
 
 class bk_class : public fopEn_enemy_c {
 public:
@@ -69,7 +70,7 @@ public:
     /* 0x034F */ u8 m034F;
     /* 0x0350 */ dPa_smokeEcallBack m0350;
     /* 0x0370 */ damagereaction dr;
-    /* 0x0B2C */ u8 m0B2C[0x0B30 - 0x0B2C];
+    /* 0x0B2C */ br_s* m0B2C;
     /* 0x0B30 */ int m0B30;
     /* 0x0B34 */ int m0B34;
     /* 0x0B38 */ u8 m0B38[0x0B44 - 0x0B38];
@@ -225,8 +226,10 @@ public:
     }
     virtual ~bkHIO_c() {}
 
+    void genMessage(JORMContext* ctx) {}
+
 public:
-    /* 0x004 */ s8 mChildID;
+    /* 0x004 */ s8 mNo;
     /* 0x005 */ u8 m005;
     /* 0x006 */ u8 m006;
     /* 0x007 */ u8 m007;
@@ -290,6 +293,6 @@ public:
     /* 0x106 */ s16 m106;
     /* 0x108 */ s16 m108;
     /* 0x10A */ s16 m10A;
-};
+};  // Size: 0x10C
 
 #endif /* D_A_BK_H */

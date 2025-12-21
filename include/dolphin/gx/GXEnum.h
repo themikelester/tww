@@ -17,17 +17,16 @@ typedef enum _GXCullMode {
     /* 0x0 */ GX_CULL_NONE,
     /* 0x1 */ GX_CULL_FRONT,
     /* 0x2 */ GX_CULL_BACK,
-    /* 0x3 */ GX_CULL_ALL
+    /* 0x3 */ GX_CULL_ALL,
 } GXCullMode;
 
-typedef enum _GXBoolVal {
-    /* 0x0 */ GX_FALSE,
-    /* 0x1 */ GX_TRUE,
-    /* 0x0 */ GX_DISABLE = 0,
-    /* 0x1 */ GX_ENABLE
-} GXBoolVal;
-
 typedef u8 GXBool;
+
+#define GX_FALSE ((GXBool)0)
+#define GX_TRUE ((GXBool)1)
+
+#define GX_ENABLE ((GXBool)1)
+#define GX_DISABLE ((GXBool)0)
 
 typedef enum _GXTexMapID {
     /* 0x000 */ GX_TEXMAP0,
@@ -454,7 +453,7 @@ typedef enum _GXAnisotropy {
 
 typedef enum _GXCITexFmt {
     /* 0x8 */ GX_TF_C4 = 8,
-    /* 0x8 */ GX_TF_C8,
+    /* 0x9 */ GX_TF_C8,
     /* 0xA */ GX_TF_C14X2
 } GXCITexFmt;
 
@@ -1773,7 +1772,6 @@ typedef enum _GXMiscToken {
     GX_MT_NULL = 0,
     GX_MT_XF_FLUSH = 1,
     GX_MT_DL_SAVE_CONTEXT = 2,
-    GX_MT_ABORT_WAIT_COPYOUT = 3,
 } GXMiscToken;
 
 // Transform memory types.

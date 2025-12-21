@@ -3,8 +3,10 @@
 // Translation Unit: d_a_obj_quake.cpp
 //
 
+#include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/actor/d_a_obj_quake.h"
 #include "d/d_procname.h"
+#include "d/d_priority.h"
 #include "d/d_a_obj.h"
 #include "d/d_com_inf_game.h"
 
@@ -12,7 +14,7 @@ static daObjQuake_HIO_c l_HIO;
 
 /* 000000EC-00000134       .text __ct__16daObjQuake_HIO_cFv */
 daObjQuake_HIO_c::daObjQuake_HIO_c() {
-    mChildID = -1;
+    mNo = -1;
     field_0x08 = 0;
     field_0x0C = 0;
     field_0x0D = 0;
@@ -25,11 +27,11 @@ daObjQuake_HIO_c::daObjQuake_HIO_c() {
 }
 
 /* 00000134-000002C4       .text _create__12daObjQuake_cFv */
-s32 daObjQuake_c::_create() {
+cPhs_State daObjQuake_c::_create() {
     fopAcM_SetupActor(this, daObjQuake_c);
 
     if (dComIfGs_isSymbol(1)) {
-        return cPhs_UNK3_e;
+        return cPhs_STOP_e;
     }
 
     if (getPrmType() < 3) {
@@ -50,8 +52,8 @@ s32 daObjQuake_c::_create() {
             break;
         }
 
-        if (l_HIO.mChildID < 0) {
-            l_HIO.mChildID = mDoHIO_root.mDoHIO_createChild("振動効果", &l_HIO);
+        if (l_HIO.mNo < 0) {
+            l_HIO.mNo = mDoHIO_createChild("振動効果", &l_HIO); // "Vibration Effect"
         }
 
         l_HIO.field_0x08 += 1;
@@ -79,11 +81,11 @@ BOOL daObjQuake_c::_is_delete() {
         }
     }
 
-    if (l_HIO.mChildID >= 0) {
+    if (l_HIO.mNo >= 0) {
         l_HIO.field_0x08 -= 1;
         if (l_HIO.field_0x08 == 0) {
-            mDoHIO_root.mDoHIO_deleteChild(l_HIO.mChildID);
-            l_HIO.mChildID = -1;
+            mDoHIO_deleteChild(l_HIO.mNo);
+            l_HIO.mNo = -1;
         }
     }
 
@@ -190,7 +192,7 @@ s32 daObjQuake_c::getPrmPower() {
 }
 
 /* 000006F8-00000718       .text daObjQuakeCreate__FPv */
-static s32 daObjQuakeCreate(void* i_this) {
+static cPhs_State daObjQuakeCreate(void* i_this) {
     return static_cast<daObjQuake_c*>(i_this)->_create();
 }
 
@@ -232,7 +234,7 @@ actor_process_profile_definition g_profile_Obj_Quake = {
     /* SizeOther    */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,
-    /* Priority     */ 0x0014,
+    /* Priority     */ PRIO_Obj_Quake,
     /* Actor SubMtd */ &daObjQuakeMethodTable,
     /* Status       */ fopAcStts_CULL_e | fopAcStts_UNK4000_e | fopAcStts_UNK40000_e,
     /* Group        */ fopAc_ACTOR_e,

@@ -3,11 +3,13 @@
 // Translation Unit: d_a_warpgn.cpp
 //
 
+#include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/actor/d_a_warpgn.h"
 #include "d/d_procname.h"
+#include "d/d_priority.h"
 
 /* 00000078-00000120       .text _delete__10daWarpgn_cFv */
-BOOL daWarpgn_c::_delete() {
+bool daWarpgn_c::_delete() {
     /* Nonmatching */
 }
 
@@ -27,7 +29,7 @@ void daWarpgn_c::CreateInit() {
 }
 
 /* 000007D0-000008F4       .text _create__10daWarpgn_cFv */
-s32 daWarpgn_c::_create() {
+cPhs_State daWarpgn_c::_create() {
     /* Nonmatching */
 }
 
@@ -37,7 +39,7 @@ void daWarpgn_c::set_mtx() {
 }
 
 /* 00000964-00000A78       .text _execute__10daWarpgn_cFv */
-BOOL daWarpgn_c::_execute() {
+bool daWarpgn_c::_execute() {
     /* Nonmatching */
 }
 
@@ -147,33 +149,33 @@ void daWarpgn_c::checkValidWarp() {
 }
 
 /* 00001744-000018D4       .text _draw__10daWarpgn_cFv */
-BOOL daWarpgn_c::_draw() {
+bool daWarpgn_c::_draw() {
     /* Nonmatching */
 }
 
 /* 000018D4-000018F4       .text daWarpgn_Create__FPv */
-static s32 daWarpgn_Create(void*) {
-    /* Nonmatching */
+static cPhs_State daWarpgn_Create(void* i_this) {
+    return ((daWarpgn_c*)i_this)->_create();
 }
 
 /* 000018F4-00001918       .text daWarpgn_Delete__FPv */
-static BOOL daWarpgn_Delete(void*) {
-    /* Nonmatching */
+static BOOL daWarpgn_Delete(void* i_this) {
+    return ((daWarpgn_c*)i_this)->_delete();
 }
 
 /* 00001918-0000193C       .text daWarpgn_Draw__FPv */
-static BOOL daWarpgn_Draw(void*) {
-    /* Nonmatching */
+static BOOL daWarpgn_Draw(void* i_this) {
+    return ((daWarpgn_c*)i_this)->_draw();
 }
 
 /* 0000193C-00001960       .text daWarpgn_Execute__FPv */
-static BOOL daWarpgn_Execute(void*) {
-    /* Nonmatching */
+static BOOL daWarpgn_Execute(void* i_this) {
+    return ((daWarpgn_c*)i_this)->_execute();
 }
 
 /* 00001960-00001968       .text daWarpgn_IsDelete__FPv */
 static BOOL daWarpgn_IsDelete(void*) {
-    /* Nonmatching */
+    return TRUE;
 }
 
 static actor_method_class daWarpgnMethodTable = {
@@ -194,7 +196,7 @@ actor_process_profile_definition g_profile_WARPGANON = {
     /* SizeOther    */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,
-    /* Priority     */ 0x01A7,
+    /* Priority     */ PRIO_WARPGANON,
     /* Actor SubMtd */ &daWarpgnMethodTable,
     /* Status       */ fopAcStts_CULL_e | fopAcStts_UNK4000_e | fopAcStts_UNK40000_e,
     /* Group        */ fopAc_ACTOR_e,

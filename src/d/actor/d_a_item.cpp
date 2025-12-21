@@ -3,6 +3,7 @@
  * Item - Field Item
  */
 
+#include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/d_item.h"
 #include "d/d_item_data.h"
 #include "d/actor/d_a_item.h"
@@ -10,11 +11,10 @@
 #include "d/actor/d_a_sea.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_procname.h"
+#include "d/d_priority.h"
 #include "f_op/f_op_camera.h"
 #include "m_Do/m_Do_mtx.h"
 #include "m_Do/m_Do_controller_pad.h"
-
-#include "weak_data_2100_2080.h" // IWYU pragma: keep
 
 s32 daItem_c::m_timer_max = 10000;
 
@@ -36,24 +36,24 @@ float daItem_c::getYOffset() {
     switch (m_itemNo) {
     case BOKO_BELT:
         return 0.0f;
-    case SKULL_NECKLACE:
+    case dItem_SKULL_NECKLACE_e:
         return 0.0f;
-    case BOKOBABA_SEED:
+    case dItem_BOKOBABA_SEED_e:
         return 0.0f;
-    case GOLDEN_FEATHER:
+    case dItem_GOLDEN_FEATHER_e:
         return 0.0f;
-    case RED_JELLY:
-    case GREEN_JELLY:
-    case BLUE_JELLY:
+    case dItem_RED_JELLY_e:
+    case dItem_GREEN_JELLY_e:
+    case dItem_BLUE_JELLY_e:
         return 0.0f;
     case dItem_SMALL_KEY_e:
     case dItem_BOSS_KEY_e:
         return 0.0f;
-    case SHIELD:
+    case dItem_SHIELD_e:
         return 23.0f;
-    case SWORD:
+    case dItem_SWORD_e:
         return 20.0f;
-    case DROPPED_SWORD:
+    case dItem_DROPPED_SWORD_e:
         return 10.0f;
     case dItem_HEART_PIECE_e:
     case dItem_HEART_CONTAINER_e:
@@ -77,9 +77,11 @@ float daItem_c::getYOffset() {
 void daItem_c::set_mtx() {
     cXyz pos = current.pos;
     csXyz rot = current.angle;
+#if VERSION > VERSION_DEMO
     if (m_itemNo == dItem_HEART_CONTAINER_e) {
         rot.y = shape_angle.y;
     }
+#endif
     set_mtx_base(mpModel, pos, rot);
     
     if (isArrow(m_itemNo)) {
@@ -131,7 +133,7 @@ void itemGetCallBack(fopAc_ac_c* item_actor, dCcD_GObjInf*, fopAc_ac_c* collided
 /* 800F5044-800F53EC       .text CreateInit__8daItem_cFv */
 void daItem_c::CreateInit() {
     mAcchCir.SetWall(30.0f, 30.0f);
-    mAcch.Set(&current.pos, &old.pos, this, 1, &mAcchCir, fopAcM_GetSpeed_p(this));
+    mAcch.Set(fopAcM_GetPosition_p(this), fopAcM_GetOldPosition_p(this), this, 1, &mAcchCir, fopAcM_GetSpeed_p(this));
     mAcch.ClrWaterNone();
     mAcch.ClrRoofNone();
 
@@ -159,7 +161,7 @@ void daItem_c::CreateInit() {
     mItemStatus = STATUS_UNK0;
     
     mType = daItem_prm::getType(this);
-    if (daItem_prm::getType(this) == 3 || daItem_prm::getType(this) == 1) {
+    if (daItem_prm::getType(this) == daItemType_3_e || daItem_prm::getType(this) == daItemType_1_e) {
         setFlag(FLAG_UNK02);
     }
     mAction = daItem_prm::getAction(this);
@@ -172,10 +174,10 @@ void daItem_c::CreateInit() {
     }
     
     switch (m_itemNo) {
-    case BOMB_5:
-    case BOMB_10:
-    case BOMB_20:
-    case BOMB_30:
+    case dItem_BOMB_5_e:
+    case dItem_BOMB_10_e:
+    case dItem_BOMB_20_e:
+    case dItem_BOMB_30_e:
         mScaleTarget.setall(0.6f);
         break;
     default:
@@ -195,11 +197,11 @@ void daItem_c::CreateInit() {
     initAction();
     
     switch (m_itemNo) {
-    case SWORD:
-    case SHIELD:
+    case dItem_SWORD_e:
+    case dItem_SHIELD_e:
         fopAcM_OnStatus(this, fopAcStts_UNK4000_e);
         break;
-    case DROPPED_SWORD:
+    case dItem_DROPPED_SWORD_e:
         current.angle.x = 0x4000;
         break;
     }
@@ -208,12 +210,12 @@ void daItem_c::CreateInit() {
     animPlay(1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
     
     if (fopAcM_SearchByName(PROC_BST)) { // Gohdan
-        mpParticleEmitter = dComIfGp_particle_set(0x81E1, &current.pos);
+        mpParticleEmitter = dComIfGp_particle_set(dPa_name::ID_SCENE_81E1, &current.pos);
     }
 }
 
 /* 800F53EC-800F5668       .text _daItem_create__8daItem_cFv */
-s32 daItem_c::_daItem_create() {
+cPhs_State daItem_c::_daItem_create() {
     fopAcM_SetupActor(this, daItem_c);
     
     m_itemNo = daItem_prm::getItemNo(this);
@@ -224,7 +226,10 @@ s32 daItem_c::_daItem_create() {
     }
     
     mItemBitNo = daItem_prm::getItemBitNo(this);
-    if (m_itemNo != BLUE_JELLY) { // Blue Chu Jelly uses mItemBitNo as if it was a switch.
+#if VERSION > VERSION_DEMO
+    if (m_itemNo != dItem_BLUE_JELLY_e) // Blue Chu Jelly uses mItemBitNo as if it was a switch.
+#endif
+    {
         mItemBitNo &= 0x7F;
         if (fopAcM_isItem(this, mItemBitNo) && mItemBitNo != 0x7F) {
             // Already picked up, don't create the item again.
@@ -233,10 +238,13 @@ s32 daItem_c::_daItem_create() {
         }
     }
     
-    s32 phase_state = dComIfG_resLoad(&mPhs, dItem_data::getFieldArc(m_itemNo));
+    cPhs_State phase_state = dComIfG_resLoad(&mPhs, dItem_data::getFieldArc(m_itemNo));
     if (phase_state == cPhs_COMPLEATE_e) {
-        // Note: The demo version calls getHeapSize instead of getFieldHeapSize here.
+#if VERSION == VERSION_DEMO
+        u32 heap_size = dItem_data::getHeapSize(m_itemNo);
+#else
         u32 heap_size = dItem_data::getFieldHeapSize(m_itemNo);
+#endif
         if (!fopAcM_entrySolidHeap(this, CheckFieldItemCreateHeap, heap_size)) {
             return cPhs_ERROR_e;
         }
@@ -309,7 +317,7 @@ void daItem_c::mode_proc_call() {
         &daItem_c::mode_water,
     };
     
-    if (mType == 1) {
+    if (mType == daItemType_1_e) {
         itemDefaultRotateY();
     } else {
         (this->*mode_proc[mMode])();
@@ -333,9 +341,11 @@ void daItem_c::mode_proc_call() {
         }
     }
     
-    if (mType == 1 && (fopAcM_checkHookCarryNow(this) || checkFlag(FLAG_BOOMERANG))) {
-        mType = 3;
+#if VERSION > VERSION_DEMO
+    if (mType == daItemType_1_e && (fopAcM_checkHookCarryNow(this) || checkFlag(FLAG_BOOMERANG))) {
+        mType = daItemType_3_e;
     }
+#endif
 }
 
 /* 800F59CC-800F5AFC       .text execInitNormalDirection__8daItem_cFv */
@@ -358,7 +368,7 @@ void daItem_c::execInitNormalDirection() {
     mCyl.SetTgType(0);
     mCyl.OffCoSetBit();
     
-    mPtclSmokeCb.end();
+    mPtclSmokeCb.remove();
     if (mpParticleEmitter) {
         mpParticleEmitter->becomeInvalidEmitter();
         mpParticleEmitter = NULL;
@@ -393,12 +403,12 @@ void daItem_c::execInitGetDemoDirection() {
     daPy_lk_c* link = daPy_getPlayerLinkActorClass();
     
     hide();
-    mPtclFollowCb.end();
+    mPtclFollowCb.remove();
     
     if (player == link) {
         fopAcM_orderItemEvent(this);
         eventInfo.onCondition(dEvtCnd_CANGETITEM_e);
-        mDemoItemBsPcId = fopAcM_createItemForTrBoxDemo(&current.pos, m_itemNo, -1, current.roomNo);
+        mDemoItemBsPcId = fopAcM_createItemForTrBoxDemo(&current.pos, m_itemNo, -1, fopAcM_GetRoomNo(this));
         mItemStatus = STATUS_WAIT_GET_DEMO;
     }
 }
@@ -430,7 +440,7 @@ void daItem_c::execMainGetDemoDirection() {
 
 /* 800F5D44-800F5D88       .text execBringNezumi__8daItem_cFv */
 void daItem_c::execBringNezumi() {
-    if (mType != 1) {
+    if (mType != daItemType_1_e) {
         fopAcM_posMoveF(this, mStts.GetCCMoveP());
     }
     mode_proc_call();
@@ -439,7 +449,7 @@ void daItem_c::execBringNezumi() {
 /* 800F5D88-800F5F40       .text execWaitMain__8daItem_cFv */
 void daItem_c::execWaitMain() {
     checkGetItem();
-    if (mType != 1) {
+    if (mType != daItemType_1_e) {
         fopAcM_posMoveF(this, mStts.GetCCMoveP());
     }
     mode_proc_call();
@@ -474,7 +484,7 @@ void daItem_c::execWaitMain() {
 /* 800F5F40-800F5FC0       .text execWaitMainFromBoss__8daItem_cFv */
 void daItem_c::execWaitMainFromBoss() {
     checkGetItem();
-    if (mType != 1) {
+    if (mType != daItemType_1_e) {
         fopAcM_posMoveF(this, mStts.GetCCMoveP());
     }
     mode_proc_call();
@@ -534,9 +544,9 @@ void daItem_c::setTevStr() {
 
 /* 800F61C8-800F6268       .text _daItem_delete__8daItem_cFv */
 BOOL daItem_c::_daItem_delete() {
-    mPtclRippleCb.end();
-    mPtclFollowCb.end();
-    mPtclSmokeCb.end();
+    mPtclRippleCb.remove();
+    mPtclFollowCb.remove();
+    mPtclSmokeCb.remove();
     if (mpParticleEmitter) {
         mpParticleEmitter->becomeInvalidEmitter();
         mpParticleEmitter = NULL;
@@ -618,21 +628,21 @@ void daItem_c::itemGetExecute() {
         mDoAud_seStart(JA_SE_HEART_PIECE);
         mItemStatus = STATUS_INIT_GET_DEMO;
         break;
-    case S_MAGIC:
+    case dItem_SMALL_MAGIC_e:
         mDoAud_seStart(JA_SE_MAGIC_POT_GET_S);
         execItemGet(m_itemNo);
         break;
-    case L_MAGIC:
+    case dItem_LARGE_MAGIC_e:
         mDoAud_seStart(JA_SE_MAGIC_POT_GET_L);
         execItemGet(m_itemNo);
         break;
-    case BOMB_5:
-    case BOMB_10:
-    case BOMB_20:
-    case BOMB_30:
-    case ARROW_10:
-    case ARROW_20:
-    case ARROW_30:
+    case dItem_BOMB_5_e:
+    case dItem_BOMB_10_e:
+    case dItem_BOMB_20_e:
+    case dItem_BOMB_30_e:
+    case dItem_ARROW_10_e:
+    case dItem_ARROW_20_e:
+    case dItem_ARROW_30_e:
         mDoAud_seStart(JA_SE_CONSUMP_ITEM_GET);
         execItemGet(m_itemNo);
         break;
@@ -655,26 +665,26 @@ void daItem_c::itemGetExecute() {
     case dItem_DEKU_LEAF_e:
         mItemStatus = STATUS_INIT_GET_DEMO;
         break;
-    case SWORD: {
+    case dItem_SWORD_e: {
         daItem_c* item = (daItem_c*)fopAcM_SearchByName(PROC_ITEM);
-        if (item && item->m_itemNo == SHIELD) {
+        if (item && item->m_itemNo == dItem_SHIELD_e) {
             item->itemGetExecute();
         }
         mItemStatus = STATUS_INIT_GET_DEMO;
         break;
     }
-    case SHIELD: {
+    case dItem_SHIELD_e: {
         daItem_c* item = (daItem_c*)fopAcM_SearchByName(PROC_ITEM);
-        if (item && item->m_itemNo == SWORD) {
+        if (item && item->m_itemNo == dItem_SWORD_e) {
             item->itemGetExecute();
         }
         mItemStatus = STATUS_INIT_GET_DEMO;
         break;
     }
-    case DROPPED_SWORD:
+    case dItem_DROPPED_SWORD_e:
         mItemStatus = STATUS_INIT_GET_DEMO;
         break;
-    case SKULL_NECKLACE:
+    case dItem_SKULL_NECKLACE_e:
         mDoAud_seStart(JA_SE_SPOILS_GET);
         if (!dComIfGs_isGetItemBeast(0)) {
             mItemStatus = STATUS_INIT_GET_DEMO;
@@ -683,7 +693,7 @@ void daItem_c::itemGetExecute() {
             execItemGet(m_itemNo);
         }
         break;
-    case BOKOBABA_SEED:
+    case dItem_BOKOBABA_SEED_e:
         mDoAud_seStart(JA_SE_SPOILS_GET);
         if (!dComIfGs_isGetItemBeast(1)) {
             mItemStatus = STATUS_INIT_GET_DEMO;
@@ -692,7 +702,7 @@ void daItem_c::itemGetExecute() {
             execItemGet(m_itemNo);
         }
         break;
-    case GOLDEN_FEATHER:
+    case dItem_GOLDEN_FEATHER_e:
         mDoAud_seStart(JA_SE_SPOILS_GET);
         if (!dComIfGs_isGetItemBeast(2)) {
             mItemStatus = STATUS_INIT_GET_DEMO;
@@ -710,7 +720,7 @@ void daItem_c::itemGetExecute() {
             execItemGet(m_itemNo);
         }
         break;
-    case RED_JELLY:
+    case dItem_RED_JELLY_e:
         mDoAud_seStart(JA_SE_SPOILS_GET);
         if (!dComIfGs_isGetItemBeast(4)) {
             mItemStatus = STATUS_INIT_GET_DEMO;
@@ -719,7 +729,7 @@ void daItem_c::itemGetExecute() {
             execItemGet(m_itemNo);
         }
         break;
-    case GREEN_JELLY:
+    case dItem_GREEN_JELLY_e:
         mDoAud_seStart(JA_SE_SPOILS_GET);
         if (!dComIfGs_isGetItemBeast(5)) {
             mItemStatus = STATUS_INIT_GET_DEMO;
@@ -728,7 +738,7 @@ void daItem_c::itemGetExecute() {
             execItemGet(m_itemNo);
         }
         break;
-    case BLUE_JELLY:
+    case dItem_BLUE_JELLY_e:
         mDoAud_seStart(JA_SE_SPOILS_GET);
         if (!dComIfGs_isGetItemBeast(6)) {
             mItemStatus = STATUS_INIT_GET_DEMO;
@@ -737,7 +747,7 @@ void daItem_c::itemGetExecute() {
             execItemGet(m_itemNo);
         }
         break;
-    case BIRD_ESA_5:
+    case dItem_BIRD_BAIT_5_e:
         mDoAud_seStart(JA_SE_ESA_GET);
         if (!dComIfGs_isGetItemBait(0)) {
             mItemStatus = STATUS_INIT_GET_DEMO;
@@ -761,10 +771,12 @@ void daItem_c::itemGetExecute() {
     
     clrFlag(FLAG_UNK04);
     
+#if VERSION > VERSION_DEMO
     mCyl.SetTgType(0);
     mCyl.OffCoSetBit();
     mCyl.ClrTgHit();
     mCyl.ClrCoHit();
+#endif
 }
 
 /* 800F6D24-800F6D78       .text itemDefaultRotateY__8daItem_cFv */
@@ -831,9 +843,9 @@ BOOL daItem_c::itemActionForRupee() {
     if (mAcch.ChkGroundLanding()) {
         f32 temp2 = field_0x650 * getData()->mGroundReflect;
         if (temp2 > gravity - 0.5f) {
-            speedF = 0.0f;
+            fopAcM_SetSpeedF(this, 0.0f);
         } else {
-            speed.set(0.0f, -temp2, 0.0f);
+            fopAcM_GetSpeed(this).set(0.0f, -temp2, 0.0f);
         }
         
         mOnGroundTimer++;
@@ -844,25 +856,25 @@ BOOL daItem_c::itemActionForRupee() {
         set_bound_se();
     } else if (mAcch.ChkGroundHit()) {
         itemDefaultRotateY();
-        speedF = 0.0f;
+        fopAcM_SetSpeedF(this, 0.0f);
         clrFlag(FLAG_UNK04);
         mOnGroundTimer = 1;
     }
     
-    if (speed.y != 0.0f) {
-        field_0x650 = speed.y;
+    if (fopAcM_GetSpeed(this).y != 0.0f) {
+        field_0x650 = fopAcM_GetSpeed(this).y;
     }
     
-    field_0x654 = getData()->mRotateXSpeed;
+    mRotateSpeed = getData()->mRotateXSpeed;
     
     if (mOnGroundTimer == 0) {
-        mTargetAngleX = current.angle.x + field_0x654;
+        mTargetAngleX = current.angle.x + mRotateSpeed;
     } else {
         mTargetAngleX = 0;
     }
     
     if (!checkFlag(FLAG_UNK02)) {
-        cLib_chaseAngleS(&current.angle.x, mTargetAngleX, field_0x654);
+        cLib_chaseAngleS(&current.angle.x, mTargetAngleX, mRotateSpeed);
     }
     
     return TRUE;
@@ -903,7 +915,7 @@ BOOL daItem_c::itemActionForKey() {
             speedF = 0.0f;
             current.angle.x = 0x4000;
             mTargetAngleX = current.angle.x;
-            field_0x654 = 0;
+            mRotateSpeed = 0;
         } else {
             speed.set(0.0f, -temp2, 0.0f);
         }
@@ -920,19 +932,19 @@ BOOL daItem_c::itemActionForKey() {
         itemDefaultRotateY();
     }
     
-    if (speed.y != 0.0f) {
-        field_0x650 = speed.y;
+    if (fopAcM_GetSpeed(this).y != 0.0f) {
+        field_0x650 = fopAcM_GetSpeed(this).y;
     }
     
-    field_0x654 = getData()->mRotateXSpeed;
+    mRotateSpeed = getData()->mRotateXSpeed;
     
     if (mOnGroundTimer == 0) {
-        mTargetAngleX = current.angle.x + field_0x654;
+        mTargetAngleX = current.angle.x + mRotateSpeed;
     } else {
         mTargetAngleX = 0;
     }
     
-    cLib_chaseAngleS(&current.angle.x, mTargetAngleX, field_0x654);
+    cLib_chaseAngleS(&current.angle.x, mTargetAngleX, mRotateSpeed);
     
     return TRUE;
 }
@@ -957,8 +969,8 @@ BOOL daItem_c::itemActionForEmono() {
         speedF = 0.0f;
     }
     
-    if (speed.y != 0.0f) {
-        field_0x650 = speed.y;
+    if (fopAcM_GetSpeed(this).y != 0.0f) {
+        field_0x650 = fopAcM_GetSpeed(this).y;
     }
     
     return TRUE;
@@ -979,11 +991,11 @@ BOOL daItem_c::itemActionForSword() {
         f32 temp = field_0x650 * 0.9f;
         fopAcM_SetSpeed(this, 0.0f, -temp, 0.0f);
         
-        if (m_itemNo == SWORD) {
+        if (m_itemNo == dItem_SWORD_e) {
             if (m_get_timer > 15) {
                 fopAcM_seStart(this, JA_SE_OBJ_LNK_SWORD_FALL, 0);
             }
-        } else if (m_itemNo == SHIELD) {
+        } else if (m_itemNo == dItem_SHIELD_e) {
             if (m_get_timer > 15) {
                 fopAcM_seStart(this, JA_SE_OBJ_LNK_SHIELD_FALL, 0);
             }
@@ -1037,10 +1049,7 @@ BOOL daItem_c::itemActionForArrow() {
     mAcch.CrrPos(*dComIfG_Bgsp());
     
     if (mOnGroundTimer == 0 && mpParticleEmitter && fopAcM_SearchByName(PROC_BST)) { // Gohdan
-        f32 transX = current.pos.x;
-        f32 transY = current.pos.y;
-        f32 transZ = current.pos.z;
-        mpParticleEmitter->setGlobalTranslation(transX, transY, transZ);
+        mpParticleEmitter->setGlobalTranslation(current.pos);
     }
     
     if (mAcch.ChkGroundLanding()) {
@@ -1055,7 +1064,7 @@ BOOL daItem_c::itemActionForArrow() {
         mOnGroundTimer++;
         
         if (mOnGroundTimer == 1 && fopAcM_SearchByName(PROC_BST)) { // Gohdan
-            JPABaseEmitter* emitter = dComIfGp_particle_set(0xA1E2, &current.pos, NULL, NULL, 0xFF, &mPtclSmokeCb, fopAcM_GetRoomNo(this));
+            JPABaseEmitter* emitter = dComIfGp_particle_set(dPa_name::ID_SCENE_A1E2, &current.pos, NULL, NULL, 0xFF, &mPtclSmokeCb, fopAcM_GetRoomNo(this));
             if (emitter) {
                 emitter->setMaxFrame(1);
             }
@@ -1070,23 +1079,28 @@ BOOL daItem_c::itemActionForArrow() {
     } else if (mAcch.ChkGroundHit()) {
         speedF = 0.0f;
         
-        if (m_itemNo != dItem_HEART_CONTAINER_e) {
+#if VERSION > VERSION_DEMO
+        if (m_itemNo != dItem_HEART_CONTAINER_e)
+#endif
+        {
             itemDefaultRotateY();
         }
     }
     
+#if VERSION > VERSION_DEMO
     if (m_itemNo == dItem_HEART_CONTAINER_e) {
         if (mOnGroundTimer != 0) {
             getData();
             s16 rotationSpeed = 0xFFFF / getData()->mRotateYSpeed;
-            cLib_addCalcAngleS(&field_0x654, rotationSpeed, 10, 0x400, 0x100);
+            cLib_addCalcAngleS(&mRotateSpeed, rotationSpeed, 10, 0x400, 0x100);
         }
         
-        cLib_chaseAngleS(&shape_angle.y, shape_angle.y + field_0x654, field_0x654);
+        cLib_chaseAngleS(&shape_angle.y, shape_angle.y + mRotateSpeed, mRotateSpeed);
     }
+#endif
     
-    if (speed.y != 0.0f) {
-        field_0x650 = speed.y;
+    if (fopAcM_GetSpeed(this).y != 0.0f) {
+        field_0x650 = fopAcM_GetSpeed(this).y;
     }
     
     return TRUE;
@@ -1135,13 +1149,13 @@ void daItem_c::set_bound_se() {
     case dItem_ORANGE_RUPEE_e:
         fopAcM_seStart(this, JA_SE_OBJ_LUPY_BOUND, temp);
         break;
-    case S_MAGIC:
-    case L_MAGIC:
+    case dItem_SMALL_MAGIC_e:
+    case dItem_LARGE_MAGIC_e:
         fopAcM_seStart(this, JA_SE_OBJ_M_POT_BOUND, temp);
         break;
-    case ARROW_10:
-    case ARROW_20:
-    case ARROW_30:
+    case dItem_ARROW_10_e:
+    case dItem_ARROW_20_e:
+    case dItem_ARROW_30_e:
     case dItem_MAGIC_ARROW_e:
     case dItem_LIGHT_ARROW_e:
         fopAcM_seStart(this, JA_SE_CM_BST_ARROW_BOUND, temp);
@@ -1150,10 +1164,10 @@ void daItem_c::set_bound_se() {
     case dItem_HEART_CONTAINER_e:
         fopAcM_seStart(this, JA_SE_CM_BST_HEART_BOUND, temp);
         break;
-    case BOMB_5:
-    case BOMB_10:
-    case BOMB_20:
-    case BOMB_30:
+    case dItem_BOMB_5_e:
+    case dItem_BOMB_10_e:
+    case dItem_BOMB_20_e:
+    case dItem_BOMB_30_e:
         fopAcM_seStart(this, JA_SE_CM_BST_BOMB_BOUND, temp);
         break;
     }
@@ -1200,14 +1214,14 @@ BOOL daItem_c::timeCount() {
 
 /* 800F7F0C-800F7F50       .text mode_wait_init__8daItem_cFv */
 void daItem_c::mode_wait_init() {
-    mMode = 0;
-    gravity = getData()->mGravity;
-    mPtclRippleCb.end();
+    mMode = MODE_WAIT;
+    fopAcM_SetGravity(this, getData()->mGravity);
+    mPtclRippleCb.remove();
 }
 
 /* 800F7F50-800F80CC       .text mode_water_init__8daItem_cFv */
 void daItem_c::mode_water_init() {
-    mMode = 2;
+    mMode = MODE_WATER;
     
     if (daSea_ChkArea(current.pos.x, current.pos.z)) {
         f32 seaH = daSea_calcWave(current.pos.x, current.pos.z);
@@ -1223,20 +1237,18 @@ void daItem_c::mode_water_init() {
     
     fopAcM_SetSpeed(this, 0.0f, 0.0f, 0.0f);
     fopAcM_SetSpeedF(this, 0.0f);
-    current.angle.z = 0;
-    current.angle.x = 0;
+    current.angle.x = current.angle.z = 0;
     mExtraZRot = 0;
-    field_0x654 = 0;
+    mRotateSpeed = 0;
     clrFlag(FLAG_UNK04);
     scale.set(mScaleTarget.x, mScaleTarget.y, mScaleTarget.z);
     
     cXyz particleScale;
-    f32 temp = dItem_data::getShadowSize(m_itemNo);
-    f32 temp3 = temp / dItem_data::getShadowSize(dItem_GREEN_RUPEE_e);
+    f32 temp3 = (f32)dItem_data::getShadowSize(m_itemNo) / dItem_data::getShadowSize(dItem_GREEN_RUPEE_e);
     temp3 *= scale.x;
     particleScale.setall(temp3);
     
-    dComIfGp_particle_setShipTail(0x33, &current.pos, NULL, &particleScale, 0xFF, &mPtclRippleCb);
+    dComIfGp_particle_setShipTail(dPa_name::ID_COMMON_0033, &current.pos, NULL, &particleScale, 0xFF, &mPtclRippleCb);
     mPtclRippleCb.mRate = 0.0f;
 }
 
@@ -1244,7 +1256,7 @@ void daItem_c::mode_water_init() {
 void daItem_c::mode_wait() {
     if (checkFlag(FLAG_UNK04) && dItem_data::checkAppearEffect(m_itemNo)) {
         u16 appearEffect = dItem_data::getAppearEffect(m_itemNo);
-        dComIfGp_particle_setSimple(appearEffect, &current.pos, 0xFF, g_whiteColor, g_whiteColor, 0);
+        dComIfGp_particle_setSimple(appearEffect, &current.pos);
     }
     
     switch (m_itemNo) {
@@ -1254,13 +1266,13 @@ void daItem_c::mode_wait() {
         break;
     case dItem_HEART_PIECE_e:
     case dItem_HEART_CONTAINER_e:
-    case BOMB_5:
-    case BOMB_10:
-    case BOMB_20:
-    case BOMB_30:
-    case ARROW_10:
-    case ARROW_20:
-    case ARROW_30:
+    case dItem_BOMB_5_e:
+    case dItem_BOMB_10_e:
+    case dItem_BOMB_20_e:
+    case dItem_BOMB_30_e:
+    case dItem_ARROW_10_e:
+    case dItem_ARROW_20_e:
+    case dItem_ARROW_30_e:
     case dItem_MAGIC_ARROW_e:
     case dItem_LIGHT_ARROW_e:
         itemActionForArrow();
@@ -1268,21 +1280,23 @@ void daItem_c::mode_wait() {
     case dItem_SMALL_KEY_e:
         itemActionForKey();
         break;
-    case S_MAGIC:
-    case L_MAGIC:
+    case dItem_SMALL_MAGIC_e:
+    case dItem_LARGE_MAGIC_e:
+#if VERSION > VERSION_DEMO
     case dItem_JOY_PENDANT_e:
-    case SKULL_NECKLACE:
-    case BOKOBABA_SEED:
-    case GOLDEN_FEATHER:
+#endif
+    case dItem_SKULL_NECKLACE_e:
+    case dItem_BOKOBABA_SEED_e:
+    case dItem_GOLDEN_FEATHER_e:
     case BOKO_BELT:
-    case RED_JELLY:
-    case GREEN_JELLY:
-    case BLUE_JELLY:
+    case dItem_RED_JELLY_e:
+    case dItem_GREEN_JELLY_e:
+    case dItem_BLUE_JELLY_e:
         itemActionForEmono();
         break;
-    case SWORD:
-    case SHIELD:
-    case DROPPED_SWORD:
+    case dItem_SWORD_e:
+    case dItem_SHIELD_e:
+    case dItem_DROPPED_SWORD_e:
         itemActionForSword();
         break;
     default:
@@ -1290,18 +1304,18 @@ void daItem_c::mode_wait() {
         break;
     }
     
-    if (mAcch.ChkWaterHit() && mAcch.m_wtr.GetHeight() > current.pos.y ||
+    if ((mAcch.ChkWaterHit() && mAcch.m_wtr.GetHeight() > current.pos.y) ||
         (daSea_ChkArea(current.pos.x, current.pos.z) && daSea_calcWave(current.pos.x, current.pos.z) > current.pos.y))
     {
         mode_water_init();
     }
     
-    dBgS_ObjGndChk_Yogan gndChk;
+    dBgS_ObjGndChk_Yogan lavaChk;
     cXyz temp;
     temp.set(old.pos.x, old.pos.y, old.pos.z);
-    gndChk.SetPos(&temp);
-    f32 groundY = dComIfG_Bgsp()->GroundCross(&gndChk);
-    if (groundY != -1000000000.0f && groundY > current.pos.y) {
+    lavaChk.SetPos(&temp);
+    f32 lavaY = dComIfG_Bgsp()->GroundCross(&lavaChk);
+    if (lavaY != -G_CM3D_F_INF && lavaY > current.pos.y) {
         fopAcM_delete(this);
     }
 }
@@ -1333,40 +1347,46 @@ BOOL daItem_c::initAction() {
         scale.set(mScaleTarget.x, mScaleTarget.y, mScaleTarget.z);
         
         switch (mAction) {
-        case 4: {
+        case daItemAct_4_e: {
             current.angle.y = cM_rndF((f32)0xFFFF);
             f32 temp = getData()->field_0x2C + cM_rndF(5.0f);
             speedF = cM_rndF(getData()->field_0x30);
             speed.set(0.0f, temp, 0.0f);
             break;
         }
-        case 5:
+        case daItemAct_BOSS_DISAPPEAR_e:
             speed.setall(0.0f);
             speedF = 0.0f;
             scale.setall(0.0f);
             mItemStatus = STATUS_WAIT_BOSS1;
             fopAcM_OnStatus(this, fopAcStts_UNK4000_e);
-            field_0x654 = 0x4A8;
+#if VERSION > VERSION_DEMO
+            mRotateSpeed = 0x4A8;
+#endif
             break;
-        case 0xC:
+        case daItemAct_BOSS_e:
             scale.setall(1.0f);
             mItemStatus = STATUS_WAIT_BOSS2;
             fopAcM_OnStatus(this, fopAcStts_UNK4000_e);
-            field_0x654 = 0x4A8;
+#if VERSION > VERSION_DEMO
+            mRotateSpeed = 0x4A8;
+#endif
             break;
         }
         
-        gravity = getData()->mGravity;
+        fopAcM_SetGravity(this, getData()->mGravity);
         clrFlag(FLAG_UNK04);
-        mMode = 0;
+        mMode = MODE_WAIT;
         
         return TRUE;
     }
     
-    // TODO: bug? usage of uninitialized register f31 in some cases
+    // Bug: Usage of uninitialized variable y_speed (register f31) in some cases.
+    // In practice only daItem_c::CreateInit calls daItem_c::initAction, which means y_speed will
+    // be set to the item's collision height if the action is 0, 5, or 0xA.
     f32 y_speed;
     switch (mAction) {
-    case 1:
+    case daItemAct_1_e:
         y_speed = getData()->mLaunchSpeed + cM_rndFX(5.0f);
         speedF = getData()->mSpeedH / 10.0f;
         if (g_mDoCPd_cpadInfo[0].mMainStickValue) {
@@ -1374,43 +1394,43 @@ BOOL daItem_c::initAction() {
         }
         current.angle.y = cM_rndF((f32)0xFFFF);
         break;
-    case 3:
+    case daItemAct_3_e:
         y_speed = 25.0f;
         current.angle.y = cM_rndF((f32)0xFFFF);
         speedF = getData()->mVelocityScale;
         break;
-    case 7:
+    case daItemAct_7_e:
         speedF = getData()->mVelocityScale * 1.5f;
         current.angle.y = cM_rndF((f32)0xFFFF);
         y_speed = getData()->mLaunchSpeed + cM_rndFX(5.0f);
         break;
-    case 2:
-    case 4:
-    case 9:
+    case daItemAct_2_e:
+    case daItemAct_4_e:
+    case daItemAct_9_e:
         speedF = 0.0f;
         current.angle.y = cM_rndF((f32)0xFFFF);
         y_speed = getData()->mLaunchSpeed + cM_rndFX(5.0f);
         break;
-    case 8:
+    case daItemAct_8_e:
         current.angle.y = cM_rndF((f32)0xFFFF);
         y_speed = getData()->field_0x44 + cM_rndFX(5.0f);
         speedF = getData()->mVelocityScale;
         break;
-    case 0xA:
+    case daItemAct_A_e:
         gravity = getData()->mGravity;
         scale.setall(0.0f);
-        mMode = 0;
+        mMode = MODE_WAIT;
         break;
-    case 0xB:
+    case daItemAct_B_e:
         current.angle.y = cM_rndF((f32)0xFFFF);
         y_speed = 0.0f;
         speedF = 0.0f;
         break;
-    case 6:
+    case daItemAct_6_e:
         y_speed = getData()->mLaunchSpeed + cM_rndFX(5.0f);
         break;
-    case 0:
-    case 5:
+    case daItemAct_0_e:
+    case daItemAct_BOSS_DISAPPEAR_e:
         break;
     }
     
@@ -1427,7 +1447,7 @@ BOOL daItem_c::initAction() {
     fopAcM_SetSpeedF(this, speedF);
     scale.setall(0.0f);
     
-    mMode = 0;
+    mMode = MODE_WAIT;
     
     setFlag(FLAG_UNK04);
     
@@ -1455,7 +1475,7 @@ static BOOL daItem_Delete(daItem_c* i_this) {
 }
 
 /* 800F89D0-800F89F0       .text daItem_Create__FP10fopAc_ac_c */
-static s32 daItem_Create(fopAc_ac_c* i_this) {
+static cPhs_State daItem_Create(fopAc_ac_c* i_this) {
     return ((daItem_c*)i_this)->_daItem_create();
 }
 
@@ -1472,8 +1492,8 @@ dCcD_SrcCyl daItem_c::m_cyl_src = {
         /* SrcObjAt  Atp     */ 0,
         /* SrcObjAt  SPrm    */ 0,
         /* SrcObjTg  Type    */ AT_TYPE_ALL,
-        /* SrcObjTg  SPrm    */ TG_SPRM_SET | TG_SPRM_IS_OTHER,
-        /* SrcObjCo  SPrm    */ CO_SPRM_SET | CO_SPRM_IS_UNK8 | CO_SPRM_VS_UNK2 | CO_SPRM_VS_UNK8,
+        /* SrcObjTg  SPrm    */ cCcD_TgSPrm_Set_e | cCcD_TgSPrm_IsOther_e,
+        /* SrcObjCo  SPrm    */ cCcD_CoSPrm_Set_e | cCcD_CoSPrm_IsOther_e | cCcD_CoSPrm_VsEnemy_e | cCcD_CoSPrm_VsOther_e,
         /* SrcGObjAt Se      */ 0,
         /* SrcGObjAt HitMark */ 0,
         /* SrcGObjAt Spl     */ 0,
@@ -1483,15 +1503,15 @@ dCcD_SrcCyl daItem_c::m_cyl_src = {
         /* SrcGObjTg HitMark */ 0,
         /* SrcGObjTg Spl     */ 0,
         /* SrcGObjTg Mtrl    */ 0,
-        /* SrcGObjTg SPrm    */ G_TG_SPRM_NO_HIT_MARK,
+        /* SrcGObjTg SPrm    */ dCcG_TgSPrm_NoHitMark_e,
         /* SrcGObjCo SPrm    */ 0,
     },
     // cM3dGCylS
-    {
-        /* Center */ 0.0f, 0.0f, 0.0f,
+    {{
+        /* Center */ {0.0f, 0.0f, 0.0f},
         /* Radius */ 10.0f,
         /* Height */ 50.0f,
-    },
+    }},
 };
 
 static actor_method_class l_daItem_Method = {
@@ -1512,7 +1532,7 @@ actor_process_profile_definition g_profile_ITEM = {
     /* SizeOther    */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,
-    /* Priority     */ 0x00F5,
+    /* Priority     */ PRIO_ITEM,
     /* Actor SubMtd */ &l_daItem_Method,
     /* Status       */ fopAcStts_CULL_e | fopAcStts_UNK40000_e | fopAcStts_UNK80000_e,
     /* Group        */ fopAc_ACTOR_e,

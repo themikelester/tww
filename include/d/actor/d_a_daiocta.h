@@ -4,6 +4,8 @@
 #include "f_op/f_op_actor.h"
 
 class J3DNode;
+class dCcD_SrcSph;
+class dCcD_SrcCps;
 
 class daDaiocta_c : public fopAc_ac_c {
 public:
@@ -55,15 +57,18 @@ public:
     void modeProc(Proc_e, Mode_e);
     void setAnm();
     void setWater();
-    BOOL _execute();
+    bool _execute();
     void drawAwa();
     void drawSuikomi();
     void drawDebug();
-    BOOL _draw();
+    bool _draw();
     void getArg();
     void createInit();
-    s32 _create();
-    BOOL _delete();
+    cPhs_State _create();
+    bool _delete();
+
+    static const dCcD_SrcSph m_sph_src;
+    static const dCcD_SrcCps m_cps_src;
 
 public:
     /* 0x290 */ u8 field_0x290[0x574 - 0x290];

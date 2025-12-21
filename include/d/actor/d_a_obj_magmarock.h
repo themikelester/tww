@@ -12,10 +12,10 @@ namespace daObjMagmarock {
     class Act_c : public fopAc_ac_c {
     public:
         void MeltDownRequest() {}
-        inline s32 _create();
-        inline BOOL _delete();
-        inline BOOL _draw();
-        inline BOOL _execute();
+        inline cPhs_State _create();
+        inline bool _delete();
+        inline bool _draw();
+        inline bool _execute();
         void checkProcess(void (daObjMagmarock::Act_c::*)()) {}
         void setProcess(void (daObjMagmarock::Act_c::*)()) {}
     
@@ -44,7 +44,7 @@ namespace daObjMagmarock {
     };
     
     namespace Method {
-        s32 Create(void*);
+        cPhs_State Create(void*);
         BOOL Delete(void*);
         BOOL Execute(void*);
         BOOL Draw(void*);

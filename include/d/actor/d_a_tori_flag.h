@@ -6,16 +6,31 @@
 #include "SSystem/SComponent/c_phase.h"
 #include "d/d_cloth_packet.h"
 
+class daTori_Flag_HIO_c {
+    public:
+        daTori_Flag_HIO_c();
+
+        virtual ~daTori_Flag_HIO_c() {}
+        
+    public:
+        /* 0x00 */ //vtable
+        /* 0x04 */ s8 mNo;
+        /* 0x08 */ f32 m08;
+        /* 0x0C */ s16 m0C;
+};
+
 class daTori_Flag_c : public fopAc_ac_c {
 public:
-    inline s32 _create();
-    inline BOOL _delete();
-    inline BOOL _draw();
-    inline BOOL _execute();
+    inline cPhs_State _create();
+    inline bool _delete();
+    inline bool _draw();
+    inline bool _execute();
 
     void set_mtx();
-    void CreateHeap();
-    void CreateInit();
+    BOOL CreateHeap();
+    cPhs_State CreateInit();
+
+    static const char M_arcname[7];
 
 public:
     /* 0x290 */ request_of_phase_process_class mPhsTrflag;
@@ -27,14 +42,6 @@ public:
     /* 0x364 */ dCcD_Stts mStts;
     /* 0x3A0 */ dCcD_Cyl mCyl;
     /* 0x4D0 */ dCcD_Cyl mCyl2;
-};
-
-class daTori_Flag_HIO_c {
-public:
-    daTori_Flag_HIO_c();
-
-public:
-    /* Place member variables here */
 };
 
 #endif /* D_A_TORI_FLAG_H */

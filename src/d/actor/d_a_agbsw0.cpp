@@ -3,11 +3,10 @@
 // Translation Unit: d_a_agbsw0.cpp
 //
 
+#include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "global.h"
 #include "d/d_procname.h"
-
-#include "weak_data_1811.h" // IWYU pragma: keep
-
+#include "d/d_priority.h"
 #include "d/actor/d_a_agbsw0.h"
 #include "f_op/f_op_actor_mng.h"
 #include "d/d_com_inf_game.h"
@@ -23,6 +22,7 @@
 #include "d/actor/d_a_npc_os.h"
 #include "d/actor/d_a_npc_md.h"
 #include "d/actor/d_a_npc_cb1.h"
+#include "d/actor/d_a_boko.h"
 
 static dCcD_SrcCyl l_cyl_src = {
     // dCcD_SrcGObjInf
@@ -32,7 +32,7 @@ static dCcD_SrcCyl l_cyl_src = {
         /* SrcObjAt  Atp     */ 0,
         /* SrcObjAt  SPrm    */ 0,
         /* SrcObjTg  Type    */ AT_TYPE_BOMB,
-        /* SrcObjTg  SPrm    */ TG_SPRM_SET | TG_SPRM_IS_OTHER,
+        /* SrcObjTg  SPrm    */ cCcD_TgSPrm_Set_e | cCcD_TgSPrm_IsOther_e,
         /* SrcObjCo  SPrm    */ 0,
         /* SrcGObjAt Se      */ 0,
         /* SrcGObjAt HitMark */ 0,
@@ -43,15 +43,15 @@ static dCcD_SrcCyl l_cyl_src = {
         /* SrcGObjTg HitMark */ 0,
         /* SrcGObjTg Spl     */ 0,
         /* SrcGObjTg Mtrl    */ 0,
-        /* SrcGObjTg SPrm    */ G_TG_SPRM_NO_HIT_MARK,
+        /* SrcGObjTg SPrm    */ dCcG_TgSPrm_NoHitMark_e,
         /* SrcGObjCo SPrm    */ 0,
     },
     // cM3dGCylS
-    {
-        /* Center */ 0.0f, 0.0f, 0.0f,
+    {{
+        /* Center */ {0.0f, 0.0f, 0.0f},
         /* Radius */ 100.0f,
         /* Height */ 100.0f,
-    },
+    }},
 };
 
 /* 00004838-00004B2C       .text draw__10daAgbsw0_cFv */
@@ -67,7 +67,7 @@ BOOL daAgbsw0_c::draw() {
         if(toCheck != 0xFF) {
             if(conditionNo == 0) {
                 if(!fopAcM_isSwitch(this, toCheck)) {
-                    return 1;
+                    return true;
                 }
             }
             else {
@@ -93,12 +93,12 @@ BOOL daAgbsw0_c::draw() {
             }
         }
         else if(type == daAgbsw0Type_UNK_0xD_e) {
-            if(!dComIfGs_checkGetItem(dItem_SKULL_HAMMER_e) || dComIfGs_isEventBit(0x2D01)) {
+            if(!dComIfGs_checkGetItem(dItem_SKULL_HAMMER_e) || dComIfGs_isEventBit(dSv_event_flag_c::UNK_2D01)) {
                 return true;
             }
         }
         else if(type == daAgbsw0Type_UNK_0xE_e) {
-            if(!dComIfGs_isEventBit(0x1820) || dComIfGs_getTriforceNum() == 8) {
+            if(!dComIfGs_isEventBit(dSv_event_flag_c::UNK_1820) || dComIfGs_getTriforceNum() == 8) {
                 return true;
             }
         }
@@ -149,7 +149,7 @@ BOOL daAgbsw0_c::draw() {
 }
 
 /* 00004F80-00005458       .text create__10daAgbsw0_cFv */
-int daAgbsw0_c::create() {
+cPhs_State daAgbsw0_c::create() {
     u8 type = getType();
     u8 sw0 = getSw0();
     s16 paramNo = getParamNo();
@@ -180,7 +180,7 @@ int daAgbsw0_c::create() {
     }
     else if(type == daAgbsw0Type_B_e) {
         if(((paramNo == 1 || paramNo == 3) && sw0 != 0xFF && fopAcM_isSwitch(this, sw0)) ||
-            paramNo == 2 && sw0 < 0x20 && dComIfGs_isTbox(sw0)) {
+            (paramNo == 2 && sw0 < 0x20 && dComIfGs_isTbox(sw0))) {
                 return cPhs_ERROR_e;
             }
     }
@@ -197,7 +197,7 @@ int daAgbsw0_c::create() {
         }
     }
     else if(type == daAgbsw0Type_UNK_0xD_e) {
-        if(dComIfGs_isEventBit(0x2D01)) {
+        if(dComIfGs_isEventBit(dSv_event_flag_c::UNK_2D01)) {
             return cPhs_ERROR_e;
         }
     }
@@ -215,7 +215,7 @@ int daAgbsw0_c::create() {
     if(type == daAgbsw0Type_B_e && getMsgNo() == 0xFFFF) {
         u16 msgNo = 0xE;
         // Debug map indicates fpcM_SetParam was used here instead of fopAcM_SetParam.
-        fpcM_SetParam(this, fopAcM_GetParam(this) & 0xFFFF0000 | msgNo);
+        fpcM_SetParam(this, (fopAcM_GetParam(this) & 0xFFFF0000) | msgNo);
     }
 
     if(type != daAgbsw0Type_MW_e && type != daAgbsw0Type_T_e && type != daAgbsw0Type_S_e && type != daAgbsw0Type_UNK_0xE_e && getMsgNo() == 0xFFFF) {
@@ -366,7 +366,7 @@ BOOL daAgbsw0_c::ExeSubA() {
             if(!fopAcM_isSwitch(this, sw0)) {
                 if(field_0x298 == 1) {
                     if(mDoGaC_GbaLink()) {
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
                         if(mDoGac_SendStatusCheck(5)) {
 #else
                         if(!mDoGac_SendStatusCheck(5)) {
@@ -404,11 +404,11 @@ BOOL daAgbsw0_c::ExeSubA() {
     }
 
     if(MoveCheck(conditionNo)) {
-#if VERSION != VERSION_JPN
+#if VERSION > VERSION_JPN
         if(field_0x298 == 1) {
             if(mDoGaC_GbaLink()) {
                 if(!mDoGac_SendStatusCheck(5)) {
-                    return 1;
+                    return true;
                 }
 
                 MailSend(-1, 0, 0xFF, 0xFF, 0);
@@ -450,7 +450,7 @@ BOOL daAgbsw0_c::ExeSubAT() {
             if(!dComIfGs_isTbox(flag)) {
                 if(field_0x298 == 1) {
                     if(mDoGaC_GbaLink()) {
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
                         if(mDoGac_SendStatusCheck(5)) {
 #else
                         if(!mDoGac_SendStatusCheck(5)) {
@@ -494,7 +494,7 @@ BOOL daAgbsw0_c::ExeSubAT() {
         if(field_0x298 == 1) {
             if(mDoGaC_GbaLink()) {
                 if(!mDoGac_SendStatusCheck(5)) {
-                    return 1;
+                    return true;
                 }
 
                 MailSend(-1, 0, 0xFF, 0xFF, 0);
@@ -574,11 +574,11 @@ BOOL daAgbsw0_c::ExeSubA2() {
     }
     
     if(MoveCheck(conditionNo)) {
-#if VERSION != VERSION_JPN
+#if VERSION > VERSION_JPN
         if(field_0x298 == 1) {
             if(mDoGaC_GbaLink()) {
                 if(!mDoGac_SendStatusCheck(5)) {
-                    return 1;
+                    return true;
                 }
 
                 MailSend(-1, 0, 0xFF, 0xFF, 0);
@@ -698,15 +698,9 @@ BOOL daAgbsw0_c::ExeSubF2() {
                 agb->onFree();
                 agb->onHold();
 
-                f32 x = current.pos.x;
-                agb->current.pos.x = x;
-                agb->home.pos.x = x;
-                f32 y = current.pos.y + 50.0f;
-                agb->current.pos.y = y;
-                agb->home.pos.y = y;
-                f32 z = current.pos.z;
-                agb->current.pos.z = z;
-                agb->home.pos.z = z;
+                agb->home.pos.x = agb->current.pos.x = current.pos.x;
+                agb->home.pos.y = agb->current.pos.y = current.pos.y + 50.0f;
+                agb->home.pos.z = agb->current.pos.z = current.pos.z;
                 agb->shape_angle.x = 0x3FFF;
                 agb->field_0x67f = true;
                 mOrigScaleX = scale.x;
@@ -777,7 +771,7 @@ BOOL daAgbsw0_c::ExeSubM() {
 
 /* 00001198-00001368       .text ExeSubM3__10daAgbsw0_cFv */
 BOOL daAgbsw0_c::ExeSubM2() {
-    if(dComIfGs_isEventBit(0x2D01)) {
+    if(dComIfGs_isEventBit(dSv_event_flag_c::UNK_2D01)) {
         if(field_0x298 == 1) {
             if(mDoGaC_GbaLink()) {
                 if(!mDoGac_SendStatusCheck(5)) {
@@ -836,14 +830,14 @@ BOOL daAgbsw0_c::ExeSubM3() {
         return true;
     }
     else {
-        if(!dComIfGs_isEventBit(0x1820)) {
+        if(!dComIfGs_isEventBit(dSv_event_flag_c::UNK_1820)) {
             return true;
         }
         else {
             if(mDoGaC_GbaLink() && mDoGac_SendStatusCheck(5)) {
                 daAgb_c* agb = dComIfGp_getAgb();
                 if(agb && agb->isActive() && (agb->isFree() || agb->getFollowTarget() != 1) && HitCheck(agb)) {
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
                     u16 gbaMsgNo = TriforceCheck();
 #else
                     u16 gbaMsgNo = TriforceCheck(agb);
@@ -864,7 +858,7 @@ BOOL daAgbsw0_c::ExeSubM3() {
     }
 }
 
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
 u32 daAgbsw0_c::TriforceCheck()
 #else
 /* 00001368-000017B0       .text TriforceCheck__10daAgbsw0_cFP7daAgb_c */
@@ -873,7 +867,7 @@ u32 daAgbsw0_c::TriforceCheck(daAgb_c* agb)
 {
     for(int i = 0; i < 8; i++) {
         if(dComIfGs_isCollectMapTriforce(i + 1) && !dComIfGs_isTriforce(i)) {
-            return dComIfGs_isEventBit(0x3E02) ? 0x304 : 0x303;
+            return dComIfGs_isEventBit(dSv_event_flag_c::UNK_3E02) ? 0x304 : 0x303;
         }
     }
 
@@ -902,12 +896,12 @@ u32 daAgbsw0_c::TriforceCheck(daAgb_c* agb)
     }
     if(!dComIfGs_isGetCollectMap(2) && dComIfGs_checkGetItem(dItem_SKULL_HAMMER_e)) {
         if(dComIfGs_checkGetItem(COTTAGE_PAPER)) {
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
             s8 roomNo = dComIfGp_roomControl_getStayNo();
 #else
             int roomNo = agb->field_0x66d;
 #endif
-            return roomNo == 0x21 ? 0x30A : 0x30B;
+            return roomNo == dIsleRoom_PrivateOasis_e ? 0x30A : 0x30B;
         }
         else {
             u8 num = dComIfGs_checkGetItemNum(dItem_JOY_PENDANT_e);
@@ -915,14 +909,14 @@ u32 daAgbsw0_c::TriforceCheck(daAgb_c* agb)
         }
     }
     if(!dComIfGs_isGetCollectMap(3)) {
-        if(dComIfGs_checkGetItem(ESA_BAG)) {
+        if(dComIfGs_checkGetItem(dItem_BAIT_BAG_e)) {
             if(dComIfGs_checkBaitItem(dItem_HYOI_PEAR_e)) {
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
                 s8 roomNo = dComIfGp_roomControl_getStayNo();
 #else
                 int roomNo = agb->field_0x66d;
 #endif
-                return roomNo == 0x23 ? 0x311 : 0x310;
+                return roomNo == dIsleRoom_BirdsPeakRock_e ? 0x311 : 0x310;
             }
             else {
                 return 0x30F;
@@ -936,7 +930,7 @@ u32 daAgbsw0_c::TriforceCheck(daAgb_c* agb)
             s32 hour = dKy_getdaytime_hour();
             if(hour < 6 || hour >= 0x13) {
                 u32 moonType = dKy_moon_type_chk();
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
                 int roomNo = dComIfGp_roomControl_getStayNo();
 #else
                 int roomNo = agb->field_0x66d;
@@ -998,8 +992,8 @@ u32 daAgbsw0_c::TriforceCheck(daAgb_c* agb)
         }
     }
     if(!dComIfGs_isGetCollectMap(5)) {
-        if(dComIfGs_isEventBit(0x3E80)) {
-#if VERSION == VERSION_JPN
+        if(dComIfGs_isEventBit(dSv_event_flag_c::UNK_3E80)) {
+#if VERSION <= VERSION_JPN
             if (!dComIfGs_isGetCollectMap(0x1C)) {
                 return 0x31E;
             } else if (!dComIfGs_isCompleteCollectMap(0x1C)) {
@@ -1016,12 +1010,12 @@ u32 daAgbsw0_c::TriforceCheck(daAgb_c* agb)
 #endif
         }
         else {
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
             s8 roomNo = dComIfGp_roomControl_getStayNo();
 #else
             int roomNo = agb->field_0x66d;
 #endif
-            return roomNo == 0x1D ? 0x31C : 0x31D;
+            return roomNo == dIsleRoom_NeedleRockIsle_e ? 0x31C : 0x31D;
         }
     }
     if(!dComIfGs_isCollect(2, 0)) {
@@ -1034,28 +1028,28 @@ u32 daAgbsw0_c::TriforceCheck(daAgb_c* agb)
     }
 
     if(!dComIfGs_isGetCollectMap(6)) {
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
         s8 roomNo = dComIfGp_roomControl_getStayNo();
 #else
         int roomNo = agb->field_0x66d;
 #endif
-        return roomNo == 0x2C ? 0x325 : 0x324;
+        return roomNo == dIsleRoom_OutsetIsland_e ? 0x325 : 0x324;
     }
     if(!dComIfGs_isGetCollectMap(7)) {
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
         s8 roomNo = dComIfGp_roomControl_getStayNo();
 #else
         int roomNo = agb->field_0x66d;
 #endif
-        return roomNo == 0x1F ? 0x327 : 0x326;
+        return roomNo == dIsleRoom_StoneWatcherIsland_e ? 0x327 : 0x326;
     }
     if(dComIfGs_checkGetItem(dItem_HOOKSHOT_e)) {
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
         s8 roomNo = dComIfGp_roomControl_getStayNo();
 #else
         int roomNo = agb->field_0x66d;
 #endif
-        return roomNo == 0x7 ? 0x32C : 0x32D;
+        return roomNo == dIsleRoom_OverlookIsland_e ? 0x32C : 0x32D;
     }
 
     return 0x32B;
@@ -1085,11 +1079,11 @@ BOOL daAgbsw0_c::ExeSubMW() {
 #if VERSION == VERSION_PAL
         if (dComIfGp_getAgb()->field_0x67d ||
             daPy_getPlayerLinkActorClass()->checkNoControll() ||
-            dComIfGp_checkPlayerStatus0(0, 0x08000000) ||
+            dComIfGp_checkPlayerStatus0(0, daPyStts0_CRAWL_e) ||
             (
                 daPy_getPlayerActorClass()->checkPlayerFly() &&
-                !dComIfGp_checkPlayerStatus0(0, 0x00100000) &&
-                !dComIfGp_checkPlayerStatus0(0, 0x00010000)
+                !dComIfGp_checkPlayerStatus0(0, daPyStts0_SWIM_e) &&
+                !dComIfGp_checkPlayerStatus0(0, daPyStts0_SHIP_RIDE_e)
             )
         ) {
             return TRUE;
@@ -1190,7 +1184,7 @@ BOOL daAgbsw0_c::ExeSubS() {
         return true;
     }
     else {
-#if VERSION != VERSION_JPN
+#if VERSION > VERSION_JPN
         if(strcmp(dComIfGp_getStartStageName(), "M_NewD2") == 0 && fopAcM_GetHomeRoomNo(this) == 0xC && dComIfGs_isTbox(0xC)) {
             fopAcM_delete(this);
             return true;
@@ -1255,11 +1249,11 @@ BOOL daAgbsw0_c::ExeSubR() {
     if(mDoGaC_GbaLink() && mDoGac_SendStatusCheck(5)) {
         if(sw0 != 0xFF && fopAcM_isSwitch(this, sw0)) {
             s32 itemNo = getParamNo();
-            if(itemNo < 0 || 0x1E < itemNo) {
+            if(itemNo < 0 || dItem_TRIPLE_HEART_e < itemNo) {
                 itemNo = 0;
             }
 
-            if(itemNo != RECOVER_FAIRY) {
+            if(itemNo != dItem_RECOVER_FAIRY_e) {
                 current.pos.y += scale.y / 2.0f;
             }
 
@@ -1299,9 +1293,9 @@ BOOL daAgbsw0_c::ExeSubB() {
     fopAc_ac_c* player = dComIfGp_getPlayer(0);
 
     if(restriction == 4) {
-        if(!dComIfGs_isEventBit(0x2E08)) {
+        if(!dComIfGs_isEventBit(dSv_event_flag_c::UNK_2E08)) {
             if(HitCheck(player->current.pos, 60.0f)) {
-                dComIfGs_onEventBit(0x2E08);
+                dComIfGs_onEventBit(dSv_event_flag_c::UNK_2E08);
             }
         }
         if(agb) {
@@ -1524,7 +1518,7 @@ BOOL daAgbsw0_c::ExeSubD() {
                 }
                 else if(field_0x299 == 2 && fopAcM_isSwitch(this, getSw1())) {
                     s32 itemNo = getParamNo();
-                    if(itemNo != RECOVER_FAIRY) {
+                    if(itemNo != dItem_RECOVER_FAIRY_e) {
                         current.pos.y += scale.y / 2;
                     }
                     if(0 <= itemNo && itemNo < 0x1F && itemNo != dItem_HEART_PIECE_e && itemNo != dItem_HEART_CONTAINER_e && itemNo != dItem_SMALL_KEY_e) {
@@ -1565,7 +1559,7 @@ BOOL daAgbsw0_c::ExeSubFA() {
             if(!fopAcM_isSwitch(this, sw0)) {
                 if(field_0x298 == 1) {
                     if(mDoGaC_GbaLink()) {
-#if VERSION == VERSION_JPN
+#if VERSION <= VERSION_JPN
                         if(mDoGac_SendStatusCheck(5)) {
 #else
                         if(!mDoGac_SendStatusCheck(5)) {
@@ -1619,11 +1613,11 @@ BOOL daAgbsw0_c::ExeSubFA() {
     }
     
     if(MoveCheck(conditionNo)) {
-#if VERSION != VERSION_JPN
+#if VERSION > VERSION_JPN
         if(field_0x298 == 1) {
             if(mDoGaC_GbaLink()) {
                 if(!mDoGac_SendStatusCheck(5)) {
-                   return true;
+                    return true;
                 }
                 
 
@@ -1665,7 +1659,7 @@ BOOL daAgbsw0_c::HitCheck(fopAc_ac_c* param_1) {
             f32 x_diff = std::abs(param_1->current.pos.x - current.pos.x);
             if(x_diff < scale.x) {
                 f32 z_diff = fabs(param_1->current.pos.z - current.pos.z);
-                if(z_diff < scale.x && x_diff * x_diff + z_diff * z_diff < scale.x * scale.x) {
+                if(z_diff < scale.x && SQUARE(x_diff) + SQUARE(z_diff) < SQUARE(scale.x)) {
                     return true;
                 }
             }
@@ -1690,7 +1684,7 @@ BOOL daAgbsw0_c::HitCheck(cXyz param_1, f32 param_2) {
             f32 x_diff = fabs(param_1.x - current.pos.x);
             if(x_diff < scale.x) {
                 f32 z_diff = fabs(param_1.z - current.pos.z);
-                if(z_diff < scale.x && x_diff * x_diff + z_diff * z_diff < scale.x * scale.x) {
+                if(z_diff < scale.x && SQUARE(x_diff) + SQUARE(z_diff) < SQUARE(scale.x)) {
                     return true;
                 }
             }
@@ -1711,391 +1705,416 @@ BOOL daAgbsw0_c::HitCheck(cXyz param_1, f32 param_2) {
 BOOL daAgbsw0_c::MoveCheck(s16 conditionNo) {
     switch(conditionNo) {
         case 1:
-            if(dComIfGs_isEventBit(0xF80)) {
-                return 0;
+            if(dComIfGs_isEventBit(dSv_event_flag_c::MET_KORL)) {
+                return FALSE;
             }
 
             break;
         case 2:
             if(dComIfGs_isSymbol(0)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 3:
-            if(dComIfGs_isEventBit(0x1E40)) {
-                return 0;
+            if(dComIfGs_isEventBit(dSv_event_flag_c::UNK_1E40)) {
+                return FALSE;
             }
 
             break;
         case 4:
-            if(dComIfGs_isEventBit(0x1820)) {
-                return 0;
+            if(dComIfGs_isEventBit(dSv_event_flag_c::UNK_1820)) {
+                return FALSE;
             }
 
             break;
         case 5: {
             daGhostship_c* gship = (daGhostship_c*)fopAcM_searchFromName("Ayush", 0, 0);
             if(gship && gship->checkInShip()) {
-               return 0;
+                return FALSE;
             }
 
             break;
         }
         case 6:
-            if(dComIfGs_isEventBit(0x1A10)) {
-                return 0;
+            if(dComIfGs_isEventBit(dSv_event_flag_c::UNLOCK_TINGLE_BALLOON_DISCOUNT)) {
+                return FALSE;
             }
 
             break;
         case 7:
-            if(dComIfGs_isEventBit(0x1A08)) {
-                return 0;
+            if(dComIfGs_isEventBit(dSv_event_flag_c::UNLOCK_TING_DISCOUNT)) {
+                return FALSE;
             }
 
             break;
         case 8:
-            if(dComIfGs_isEventBit(0x1708)) {
-                return 0;
+            if(dComIfGs_isEventBit(dSv_event_flag_c::UNK_1708)) {
+                return FALSE;
             }
 
             break;
         case 9:
             if(dComIfGs_isStageTbox(dSv_save_c::STAGE_DRC, 0xF)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0xA:
             if(dComIfGs_isStageTbox(dSv_save_c::STAGE_FW, 0xF)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0xB:
             if(dComIfGs_isStageTbox(dSv_save_c::STAGE_TOTG, 0xF)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0xC:
             if(dComIfGs_isStageTbox(dSv_save_c::STAGE_WT, 0xF)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0xD:
             if(dComIfGs_isStageTbox(dSv_save_c::STAGE_ET, 0xF)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x11:
-            if(dComIfGp_getSelectItem(0) != dItem_BOW_e && dComIfGp_getSelectItem(1) != dItem_BOW_e && dComIfGp_getSelectItem(2) != dItem_BOW_e) {
-                return 0;
+            if(
+                dComIfGp_getSelectItem(dItemBtn_X_e) != dItem_BOW_e &&
+                dComIfGp_getSelectItem(dItemBtn_Y_e) != dItem_BOW_e &&
+                dComIfGp_getSelectItem(dItemBtn_Z_e) != dItem_BOW_e
+            ) {
+                return FALSE;
             }
 
             break;
         case 0x12:
-            if(dComIfGp_getSelectItem(0) != dItem_BOOMERANG_e && dComIfGp_getSelectItem(1) != dItem_BOOMERANG_e && dComIfGp_getSelectItem(2) != dItem_BOOMERANG_e) {
-                return 0;
+            if(
+                dComIfGp_getSelectItem(dItemBtn_X_e) != dItem_BOOMERANG_e &&
+                dComIfGp_getSelectItem(dItemBtn_Y_e) != dItem_BOOMERANG_e &&
+                dComIfGp_getSelectItem(dItemBtn_Z_e) != dItem_BOOMERANG_e
+            ) {
+                return FALSE;
             }
 
             break;
         case 0x13:
-            if(dComIfGp_getSelectItem(0) != dItem_DEKU_LEAF_e && dComIfGp_getSelectItem(1) != dItem_DEKU_LEAF_e && dComIfGp_getSelectItem(2) != dItem_DEKU_LEAF_e) {
-                return 0;
+            if(
+                dComIfGp_getSelectItem(dItemBtn_X_e) != dItem_DEKU_LEAF_e &&
+                dComIfGp_getSelectItem(dItemBtn_Y_e) != dItem_DEKU_LEAF_e &&
+                dComIfGp_getSelectItem(dItemBtn_Z_e) != dItem_DEKU_LEAF_e
+            ) {
+                return FALSE;
             }
 
             break;
         case 0x14:
-            if(dComIfGp_getSelectItem(0) != dItem_GRAPPLING_HOOK_e && dComIfGp_getSelectItem(1) != dItem_GRAPPLING_HOOK_e && dComIfGp_getSelectItem(2) != dItem_GRAPPLING_HOOK_e) {
-                return 0;
+            if(
+                dComIfGp_getSelectItem(dItemBtn_X_e) != dItem_GRAPPLING_HOOK_e &&
+                dComIfGp_getSelectItem(dItemBtn_Y_e) != dItem_GRAPPLING_HOOK_e &&
+                dComIfGp_getSelectItem(dItemBtn_Z_e) != dItem_GRAPPLING_HOOK_e
+            ) {
+                return FALSE;
             }
 
             break;
         case 0x15:
-            if(dComIfGp_getSelectItem(0) != dItem_BOMB_BAG_e && dComIfGp_getSelectItem(1) != dItem_BOMB_BAG_e && dComIfGp_getSelectItem(2) != dItem_BOMB_BAG_e) {
-                return 0;
+            if(
+                dComIfGp_getSelectItem(dItemBtn_X_e) != dItem_BOMB_BAG_e &&
+                dComIfGp_getSelectItem(dItemBtn_Y_e) != dItem_BOMB_BAG_e &&
+                dComIfGp_getSelectItem(dItemBtn_Z_e) != dItem_BOMB_BAG_e
+            ) {
+                return FALSE;
             }
 
             break;
         case 0x16:
-            if(dComIfGp_getSelectItem(0) != dItem_HOOKSHOT_e && dComIfGp_getSelectItem(1) != dItem_HOOKSHOT_e && dComIfGp_getSelectItem(2) != dItem_HOOKSHOT_e) {
-                return 0;
+            if(
+                dComIfGp_getSelectItem(dItemBtn_X_e) != dItem_HOOKSHOT_e &&
+                dComIfGp_getSelectItem(dItemBtn_Y_e) != dItem_HOOKSHOT_e &&
+                dComIfGp_getSelectItem(dItemBtn_Z_e) != dItem_HOOKSHOT_e
+            ) {
+                return FALSE;
             }
 
             break;
         case 0x17:
             if(dComIfGs_checkGetItem(dItem_MAGIC_ARMOR_e)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x18:
             if(dComIfGs_isCollect(2, 0)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x19:
             if(dComIfGs_getLife() < dComIfGs_getMaxLife()) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x1A:
-            if(dComIfGs_getItem(12) != dItem_NONE_e && dComIfGs_getArrowNum() < dComIfGs_getArrowMax()) {
-                return 0;
+            if(dComIfGs_getItem(dInvSlot_BOW_e) != dItem_NONE_e && dComIfGs_getArrowNum() < dComIfGs_getArrowMax()) {
+                return FALSE;
             }
 
             break;
         case 0x1B:
             if(dComIfGs_checkGetItem(dItem_BOMB_BAG_e) && dComIfGs_getBombNum() < dComIfGs_getBombMax()) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x1C:
             if(dComIfGs_getLife() < 8) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x1D:
-            if(dComIfGs_getMaxMagic() != 0 && !dComIfGs_getMagic) {
-                return 0;
+            // @bug They meant to call this function
+            if(dComIfGs_getMaxMagic() != 0 && dComIfGs_getMagic == 0) {
+                return FALSE;
             }
 
             break;
         case 0x1E:
-            if(dComIfGs_getItem(12) != dItem_NONE_e && dComIfGs_getArrowNum() == 0) {
-                return 0;
+            if(dComIfGs_getItem(dInvSlot_BOW_e) != dItem_NONE_e && dComIfGs_getArrowNum() == 0) {
+                return FALSE;
             }
 
             break;
         case 0x1F:
             if(dComIfGs_checkGetItem(dItem_BOMB_BAG_e) && dComIfGs_getBombNum() == 0) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x20:
-            if(dComIfGs_isEventBit(0x1708) && dComIfGs_getItem(12) != dItem_NONE_e && dComIfGs_getArrowNum() == 0) {
-                return 0;
+            if(dComIfGs_isEventBit(dSv_event_flag_c::UNK_1708) && dComIfGs_getItem(dInvSlot_BOW_e) != dItem_NONE_e && dComIfGs_getArrowNum() == 0) {
+                return FALSE;
             }
 
             break;
         case 0x21:
-            if(dComIfGs_isEventBit(0x1708) && dComIfGs_checkGetItem(dItem_BOMB_BAG_e) && dComIfGs_getBombNum() == 0) {
-                return 0;
+            if(dComIfGs_isEventBit(dSv_event_flag_c::UNK_1708) && dComIfGs_checkGetItem(dItem_BOMB_BAG_e) && dComIfGs_getBombNum() == 0) {
+                return FALSE;
             }
 
             break;
         case 0x22:
             if((u32)dComIfGs_getRupee() <= 10) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x23:
             if(dComIfGp_checkPlayerStatus0(0, daPyStts0_SWIM_e)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x24:
             if (dComIfGp_checkPlayerStatus0(0, daPyStts0_SHIP_RIDE_e)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x25:
             if (dComIfGp_checkPlayerStatus0(0, daPyStts0_SHIP_RIDE_e) &&
-                dComIfGp_getSelectItem(0) != dItem_BOMB_BAG_e &&
-                dComIfGp_getSelectItem(1) != dItem_BOMB_BAG_e &&
-                dComIfGp_getSelectItem(2) != dItem_BOMB_BAG_e)
+                dComIfGp_getSelectItem(dItemBtn_X_e) != dItem_BOMB_BAG_e &&
+                dComIfGp_getSelectItem(dItemBtn_Y_e) != dItem_BOMB_BAG_e &&
+                dComIfGp_getSelectItem(dItemBtn_Z_e) != dItem_BOMB_BAG_e)
             {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x26:
             if (dComIfGp_checkPlayerStatus0(0, daPyStts0_SHIP_RIDE_e) &&
-                dComIfGp_getSelectItem(0) != dItem_GRAPPLING_HOOK_e &&
-                dComIfGp_getSelectItem(1) != dItem_GRAPPLING_HOOK_e &&
-                dComIfGp_getSelectItem(2) != dItem_GRAPPLING_HOOK_e)
+                dComIfGp_getSelectItem(dItemBtn_X_e) != dItem_GRAPPLING_HOOK_e &&
+                dComIfGp_getSelectItem(dItemBtn_Y_e) != dItem_GRAPPLING_HOOK_e &&
+                dComIfGp_getSelectItem(dItemBtn_Z_e) != dItem_GRAPPLING_HOOK_e)
             {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x27:
             if(dComIfGs_getKeyNum() == 0) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x28:
             if(!dComIfGs_isDungeonItemBossKey()) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x29:
             if(dComIfGs_checkGetItem(dItem_GRAPPLING_HOOK_e)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x2A:
             if(dComIfGs_checkGetItem(dItem_BOOMERANG_e)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x2B:
             if(dComIfGs_checkGetItem(dItem_BOMB_BAG_e)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x2C:
-            if(dComIfGs_getItem(12) != dItem_NONE_e) {
-                return 0;
+            if(dComIfGs_getItem(dInvSlot_BOW_e) != dItem_NONE_e) {
+                return FALSE;
             }
 
             break;
         case 0x2D:
-            if(!daPy_getPlayerLinkActorClass()->checkGrabWeapon(1)) {
-                return 0;
+            if(!daPy_getPlayerLinkActorClass()->checkGrabWeapon(daBoko_c::Type_MACHETE_e)) {
+                return FALSE;
             }
 
             break;
         case 0x2E:
-            if(daPy_getPlayerLinkActorClass()->checkGrabWeapon(1)) {
-                return 0;
+            if(daPy_getPlayerLinkActorClass()->checkGrabWeapon(daBoko_c::Type_MACHETE_e)) {
+                return FALSE;
             }
 
             break;
         case 0x2F:
-            if(dComIfGs_isSymbol(1) && !dComIfGs_isEventBit(0x1A08)) {
-                return 0;
+            if(dComIfGs_isSymbol(1) && !dComIfGs_isEventBit(dSv_event_flag_c::UNLOCK_TING_DISCOUNT)) {
+                return FALSE;
             }
 
             break;
         case 0x30:
-            if(dComIfGs_isSymbol(1) && !dComIfGs_isEventBit(0x1A10)) {
-                return 0;
+            if(dComIfGs_isSymbol(1) && !dComIfGs_isEventBit(dSv_event_flag_c::UNLOCK_TINGLE_BALLOON_DISCOUNT)) {
+                return FALSE;
             }
 
             break;
         case 0x31:
-            if(!dComIfGs_isEventBit(0x1708)) {
-                return 0;
+            if(!dComIfGs_isEventBit(dSv_event_flag_c::UNK_1708)) {
+                return FALSE;
             }
 
             break;
         case 0x32:
             if(dComIfGs_isTact(0)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x33:
             if(!dComIfGs_isTact(0)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x34:
             if(!dKyw_get_windsdir()) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x35:
             if(dKyw_get_windsdir()) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x36:
             if(dKyw_get_windsdir() == 4) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x37:
             if(!dKyw_get_windsdir() == 4) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x38:
             if(dKyw_get_windsdir() == 2) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x39:
             if(!dKyw_get_windsdir() == 2) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x3A:
             if(dKyw_get_windsdir() == 6) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x3B:
             if(!dKyw_get_windsdir() == 6) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x3C:
             if(mFigureDispose == 1) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x3D:
             if(mFigureDispose == 2) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x3E:
             if(mFigureBeat == 1) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x3F:
             if(mFigureBeat == 2) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x40:
             if(mFigureBeat == 3) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x41:
             if(mFigureBeat == 4) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x42:
             for (int i = 0; i < 3; i++) {
                 if(daNpc_Os_c::isPlayerRoom(i)) {
-                    return 0;
+                    return FALSE;
                 }
             }
 
@@ -2103,158 +2122,158 @@ BOOL daAgbsw0_c::MoveCheck(s16 conditionNo) {
         case 0x43:
             for (int i = 0; i < 3; i++) {
                 if(daNpc_Os_c::isPlayerRoom(i)) {
-                    return 1;
+                    return true;
                 }
             }
 
-            return 0;
+            return FALSE;
         case 0x44:
             if(fopAcM_GetName(dComIfGp_getPlayer(0)) == PROC_NPC_OS) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x45:
             if(fopAcM_GetName(dComIfGp_getPlayer(0)) != PROC_NPC_OS) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x46:
             if(fopAcM_GetName(dComIfGp_getPlayer(0)) == PROC_NPC_MD) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x47:
             if(fopAcM_GetName(dComIfGp_getPlayer(0)) != PROC_NPC_MD) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x48:
             if(fopAcM_GetName(dComIfGp_getPlayer(0)) == PROC_NPC_CB1) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x49:
             if(fopAcM_GetName(dComIfGp_getPlayer(0)) != PROC_NPC_CB1) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x4A:
             if(fopAcM_GetName(dComIfGp_getPlayer(0)) == PROC_NPC_KAM) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x4B:
             if(fopAcM_GetName(dComIfGp_getPlayer(0)) != PROC_NPC_KAM) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x4C:
             if(dComIfGs_checkGetItem(dItem_SKULL_HAMMER_e)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x4D:
             if(!dComIfGs_checkGetItem(dItem_SKULL_HAMMER_e)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x4E:
-            if(dComIfGs_checkGetItem(MIRROR_SHIELD)) {
-                return 0;
+            if(dComIfGs_checkGetItem(dItem_MIRROR_SHIELD_e)) {
+                return FALSE;
             }
 
             break;
         case 0x4F:
-            if(!dComIfGs_checkGetItem(MIRROR_SHIELD)) {
-                return 0;
+            if(!dComIfGs_checkGetItem(dItem_MIRROR_SHIELD_e)) {
+                return FALSE;
             }
 
             break;
         case 0x50:
             if(daNpc_Md_c::isPlayerRoom()) {
-               return 0;
+                return FALSE;
             }
 
             break;
         case 0x51:
             if(!daNpc_Md_c::isPlayerRoom()) {
-               return 0;
+                return FALSE;
             }
 
             break;
         case 0x52:
             if(dComIfGs_checkGetItem(dItem_HOOKSHOT_e)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x53:
             if(!dComIfGs_checkGetItem(dItem_HOOKSHOT_e)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x54:
             if(daNpc_Cb1_c::isPlayerRoom()) {
-               return 0;
+                return FALSE;
             }
 
             break;
         case 0x55:
             if(!daNpc_Cb1_c::isPlayerRoom()) {
-               return 0;
+                return FALSE;
             }
 
             break;
         case 0x56:
-            if(!dComIfGs_isEventBit(0x2E08)) {
-                return 0;
+            if(!dComIfGs_isEventBit(dSv_event_flag_c::UNK_2E08)) {
+                return FALSE;
             }
 
             break;
         case 0x57:
             if(!dComIfGs_isCollect(2, 0)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x58:
             if(!dComIfGs_checkGetItem(dItem_IRON_BOOTS_e)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x59:
-            if(dComIfGs_checkGetItem(LV3_SWORD) || dComIfGs_checkGetItem(MASTER_SWORD_EX)) {
-                return 0;
+            if(dComIfGs_checkGetItem(dItem_MASTER_SWORD_2_e) || dComIfGs_checkGetItem(dItem_MASTER_SWORD_3_e)) {
+                return FALSE;
             }
 
             break;
         case 0x5A:
-            if(!dComIfGs_checkGetItem(LV3_SWORD) && !dComIfGs_checkGetItem(MASTER_SWORD_EX)) {
-                return 0;
+            if(!dComIfGs_checkGetItem(dItem_MASTER_SWORD_2_e) && !dComIfGs_checkGetItem(dItem_MASTER_SWORD_3_e)) {
+                return FALSE;
             }
 
             break;
         case 0x5B:
-            if(dComIfGs_checkGetItem(MASTER_SWORD_EX)) {
-                return 0;
+            if(dComIfGs_checkGetItem(dItem_MASTER_SWORD_3_e)) {
+                return FALSE;
             }
 
             break;
         case 0x5C:
-            if(!dComIfGs_checkGetItem(MASTER_SWORD_EX)) {
-                return 0;
+            if(!dComIfGs_checkGetItem(dItem_MASTER_SWORD_3_e)) {
+                return FALSE;
             }
 
             break;
@@ -2262,7 +2281,7 @@ BOOL daAgbsw0_c::MoveCheck(s16 conditionNo) {
             if((u32)dComIfGs_getRupee() >= 500) {
                 for (int i = 1; i < 9; i++) {
                     if(dComIfGs_isGetCollectMap(i) && !dComIfGs_isCollectMapTriforce(i)) {
-                        return 0;
+                        return FALSE;
                     }
                 }
             }
@@ -2272,7 +2291,7 @@ BOOL daAgbsw0_c::MoveCheck(s16 conditionNo) {
             if((u32)dComIfGs_getRupee() < 500) {
                 for (int i = 1; i < 9; i++) {
                     if(dComIfGs_isGetCollectMap(i) && !dComIfGs_isCollectMapTriforce(i)) {
-                        return 0;
+                        return FALSE;
                     }
                 }
             }
@@ -2280,211 +2299,211 @@ BOOL daAgbsw0_c::MoveCheck(s16 conditionNo) {
             break;
         case 0x5F:
             if(!dComIfGs_isGetCollectMap(1)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x60:
             if(dComIfGs_isGetCollectMap(1) && dComIfGs_isCollectMapTriforce(1) && !dComIfGs_isTriforce(0)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x61:
             if(dComIfGs_isTriforce(0)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x62:
             if(!dComIfGs_isGetCollectMap(2)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x63:
             if(dComIfGs_isGetCollectMap(2) && dComIfGs_isCollectMapTriforce(2) && !dComIfGs_isTriforce(1)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x64:
             if(dComIfGs_isTriforce(1)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x65:
             if(!dComIfGs_isGetCollectMap(3)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x66:
             if(dComIfGs_isGetCollectMap(3) && dComIfGs_isCollectMapTriforce(3) && !dComIfGs_isTriforce(2)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x67:
             if(dComIfGs_isTriforce(2)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x68:
             if(!dComIfGs_isGetCollectMap(4)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x69:
             if(dComIfGs_isGetCollectMap(4) && dComIfGs_isCollectMapTriforce(4) && !dComIfGs_isTriforce(3)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x6A:
             if(dComIfGs_isTriforce(3)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x6B:
             if(!dComIfGs_isGetCollectMap(5)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x6C:
             if(dComIfGs_isGetCollectMap(5) && dComIfGs_isCollectMapTriforce(5) && !dComIfGs_isTriforce(4)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x6D:
             if(dComIfGs_isTriforce(4)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x6E:
             if(!dComIfGs_isGetCollectMap(6)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x6F:
             if(dComIfGs_isGetCollectMap(6) && dComIfGs_isCollectMapTriforce(6) && !dComIfGs_isTriforce(5)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x70:
             if(dComIfGs_isTriforce(5)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x71:
             if(!dComIfGs_isGetCollectMap(7)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x72:
             if(dComIfGs_isGetCollectMap(7) && dComIfGs_isCollectMapTriforce(7) && !dComIfGs_isTriforce(6)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x73:
             if(dComIfGs_isTriforce(6)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x74:
             if(!dComIfGs_isGetCollectMap(8)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x75:
             if(dComIfGs_isGetCollectMap(8) && dComIfGs_isCollectMapTriforce(8) && !dComIfGs_isTriforce(7)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x76:
             if(dComIfGs_isTriforce(7)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x77:
             if(daPy_dmEcallBack_c::checkCurse()) {
-               return 0;
+                return FALSE;
             }
 
             break;
         case 0x78:
             if(!daPy_dmEcallBack_c::checkCurse()) {
-               return 0;
+                return FALSE;
             }
 
             break;
         case 0x79:
             if(daPy_getPlayerActorClass()->checkConfuse()) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x7A:
             if(!daPy_getPlayerActorClass()->checkConfuse()) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x7B:
             if(fopAcM_GetName(dComIfGp_getPlayer(0)) == PROC_NPC_MD  && daNpc_Md_c::isFlying()) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x7C:
             if(fopAcM_GetName(dComIfGp_getPlayer(0)) != PROC_NPC_MD || !daNpc_Md_c::isFlying()) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x7F:
             // Potential bug: This seems to check if the current player is Medli, but that Makar is flying?
             if(fopAcM_GetName(dComIfGp_getPlayer(0)) == PROC_NPC_MD && daNpc_Cb1_c::isFlying()) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x80:
             // Potential bug: This seems to check if the current player is Medli, but that Makar is flying?
             if(fopAcM_GetName(dComIfGp_getPlayer(0)) != PROC_NPC_MD || !daNpc_Cb1_c::isFlying()) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x7D:
             if(!fopAcM_isSwitch(this, 0x7C)) {
-                return 0;
+                return FALSE;
             }
 
             break;
         case 0x7E:
-            if(dComIfGs_checkGetItem(dItem_SKULL_HAMMER_e) && !dComIfGs_isEventBit(0x2D01)) {
-                return 0;
+            if(dComIfGs_checkGetItem(dItem_SKULL_HAMMER_e) && !dComIfGs_isEventBit(dSv_event_flag_c::UNK_2D01)) {
+                return FALSE;
             }
 
             break;
-#if VERSION != VERSION_JPN
+#if VERSION > VERSION_JPN
         case 0x82:
             if(field_0x29B == 0) {
                 if(daNpc_Md_c::isPlayerRoom()) {
@@ -2492,7 +2511,7 @@ BOOL daAgbsw0_c::MoveCheck(s16 conditionNo) {
                 }
             }
             else if(!daNpc_Md_c::isPlayerRoom()) {
-                return 0;
+                return FALSE;
             }
 
             break;
@@ -2503,16 +2522,16 @@ BOOL daAgbsw0_c::MoveCheck(s16 conditionNo) {
                 }
             }
             else if(!daNpc_Cb1_c::isPlayerRoom()) {
-                return 0;
+                return FALSE;
             }
 
             break;
 #endif
         default:
-            return 0;
+            return FALSE;
     }
 
-    return 1;
+    return TRUE;
 }
 
 /* 0000477C-00004818       .text MailSend__10daAgbsw0_cFUsUcUcUcUc */
@@ -2534,8 +2553,8 @@ static BOOL daAgbsw0_Draw(daAgbsw0_c* i_this) {
 }
 
 /* 00004B2C-00004CF8       .text daAgbsw0_Execute__FP10daAgbsw0_c */
-static void daAgbsw0_Execute(daAgbsw0_c* i_this) {
-    i_this->execute();
+static BOOL daAgbsw0_Execute(daAgbsw0_c* i_this) {
+    return i_this->execute();
 }
 
 /* 00004CF8-00004D00       .text daAgbsw0_IsDelete__FP10daAgbsw0_c */
@@ -2553,7 +2572,7 @@ static BOOL daAgbsw0_Delete(daAgbsw0_c* i_this) {
 }
 
 /* 00004E98-00004F80       .text daAgbsw0_Create__FP10fopAc_ac_c */
-static int daAgbsw0_Create(fopAc_ac_c* i_this) {
+static cPhs_State daAgbsw0_Create(fopAc_ac_c* i_this) {
     fopAcM_SetupActor(i_this, daAgbsw0_c);
 
     return static_cast<daAgbsw0_c*>(i_this)->create();
@@ -2577,7 +2596,7 @@ actor_process_profile_definition g_profile_AGBSW0 = {
     /* SizeOther    */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,
-    /* Priority     */ 0x000D,
+    /* Priority     */ PRIO_AGBSW0,
     /* Actor SubMtd */ &l_daAgbsw0_Method,
     /* Status       */ fopAcStts_UNK40000_e,
     /* Group        */ fopAc_ACTOR_e,

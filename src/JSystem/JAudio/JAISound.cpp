@@ -3,6 +3,8 @@
 // Translation Unit: JAISound.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/JAudio/JAISound.h"
 #include "JSystem/JAudio/JAIBasic.h"
 #include "JSystem/JAudio/JAIGlobalParameter.h"
@@ -55,8 +57,8 @@ void JAISound::start(u32 param_1) {
 }
 
 /* 80298688-802986B8       .text stop__8JAISoundFUl */
-void JAISound::stop(u32 param_1) {
-    JAIBasic::msBasic->stopSoundHandle(this, param_1);
+void JAISound::stop(u32 fadeTime) {
+    JAIBasic::msBasic->stopSoundHandle(this, fadeTime);
 }
 
 /* 802986B8-8029878C       .text setVolume__8JAISoundFfUlUc */
@@ -228,7 +230,7 @@ f32 JAISound::setDistanceVolumeCommon(f32 param_1, u8 param_2) {
     var1 -= JAIGlobalParameter::maxVolumeDistance;
     f32 var2 = param_1 - JAIGlobalParameter::maxVolumeDistance;
     if (param_2 > 3) {
-        var2 /= 1 << (param_2 & 3) + 1;
+        var2 /= 1 << ((param_2 & 3) + 1);
     } else if (param_2 != 0) {
         var2 *= 1 << (param_2 & 3);
     }

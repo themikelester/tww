@@ -3,14 +3,13 @@
 
 #include "f_op/f_op_actor.h"
 #include "d/d_bg_w.h"
-#include "d/d_com_inf_game.h"
 
 class daObjTower_c : public fopAc_ac_c {
 public:
-    inline cPhs__Step _create();
-    inline BOOL _delete();
-    inline BOOL _draw();
-    inline BOOL _execute();
+    inline cPhs_State _create();
+    inline bool _delete();
+    inline bool _draw();
+    inline bool _execute();
 
     BOOL CreateHeap();
     void CreateInit();

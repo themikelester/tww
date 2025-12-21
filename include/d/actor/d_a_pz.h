@@ -86,15 +86,17 @@ public:
     void modeFollowInit();
     void modeFollow();
     void modeProc(Proc_e, int);
-    BOOL _execute();
+    bool _execute();
     void bowDraw();
     void bodyDraw();
     void drawShadow();
-    BOOL _draw();
+    bool _draw();
     void bodyCreateInit();
     void createInit();
-    s32 _create();
-    BOOL _delete();
+    cPhs_State _create();
+    bool _delete();
+
+    static const dCcD_SrcCyl m_cyl_src;
 
 public:
     /* 0x06C4 */ int mMode;

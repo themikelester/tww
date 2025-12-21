@@ -3,6 +3,7 @@
 // Translation Unit: d_cloth_packet.cpp
 //
 
+#include "d/dolzel.h" // IWYU pragma: keep
 #include "d/d_cloth_packet.h"
 
 /* 80062D5C-800630B0       .text __ct__15dCloth_packet_cFP7ResTIMGiiffP12dKy_tevstr_cPP4cXyz */
@@ -84,7 +85,7 @@ void dCloth_packet_c::plot() {
 }
 
 /* 8006487C-800649C4       .text dCloth_packet_create__FP7ResTIMGP7ResTIMGiiffP12dKy_tevstr_cPP4cXyz */
-void dCloth_packet_create(ResTIMG*, ResTIMG*, int, int, float, float, dKy_tevstr_c*, cXyz**) {
+dCloth_packet_c* dCloth_packet_create(ResTIMG*, ResTIMG*, int, int, float, float, dKy_tevstr_c*, cXyz**) {
     /* Nonmatching */
 }
 

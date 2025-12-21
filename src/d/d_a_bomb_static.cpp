@@ -3,8 +3,10 @@
  * Bomb - Static
  */
 
+#include "d/dolzel.h" // IWYU pragma: keep
 #include "d/actor/d_a_bomb.h"
 #include "d/actor/d_a_bomb2.h"
+#include "d/d_a_obj.h"
 #include "JSystem/JUtility/JUTAssert.h"
 
 const int L_daBomb_Version = 1;
@@ -41,9 +43,9 @@ void daBomb_c::setBombFire_ON() {
 void daBomb_c::setBombNoHit() {
     _prm_chk_version();
 
-    mSph.OffTgSPrmBit(TG_SPRM_SET);
-    mSph.OffCoSPrmBit(CO_SPRM_SET);
-    mSph.OffAtSPrmBit(AT_SPRM_SET);
+    mSph.OffTgSPrmBit(cCcD_TgSPrm_Set_e);
+    mSph.OffCoSPrmBit(cCcD_CoSPrm_Set_e);
+    mSph.OffAtSPrmBit(cCcD_AtSPrm_Set_e);
     mSph.ClrAtSet();
 
     field_0x6F3 = true;
@@ -53,14 +55,14 @@ void daBomb_c::setBombNoHit() {
 void daBomb_c::setBombOffCoSet() {
     _prm_chk_version();
 
-    mSph.OffCoSPrmBit(CO_SPRM_SET);
+    mSph.OffCoSPrmBit(cCcD_CoSPrm_Set_e);
 }
 
 /* 80068104-8006813C       .text setBombOnCoSet__8daBomb_cFv */
 void daBomb_c::setBombOnCoSet() {
     _prm_chk_version();
 
-    mSph.OnCoSPrmBit(CO_SPRM_SET);
+    mSph.OnCoSPrmBit(cCcD_CoSPrm_Set_e);
 }
 
 /* 8006813C-800681CC       .text setBombNoEff__8daBomb_cFv */
@@ -108,7 +110,9 @@ bool daBomb_c::chk_state(daBomb_c::State_e state) const {
 
 /* 800682C0-800682F0       .text change_state__8daBomb_cFQ28daBomb_c7State_e */
 void daBomb_c::change_state(daBomb_c::State_e new_state) {
-    base.mParameters = (base.mParameters & ~(((1 << PRM_STATE_W) - 1) << PRM_STATE_S)) | (new_state << PRM_STATE_S); // & 0xFF000000
+    u32 params = fopAcM_GetParam(this) & ~(((1 << PRM_STATE_W) - 1) << PRM_STATE_S);
+    params |= (new_state << PRM_STATE_S);
+    fopAcM_SetParam(this, params);
 
     _prm_chk_version();
 }
@@ -178,9 +182,9 @@ void daBomb2::Act_c::set_eat() {
 
 /* 800684AC-800684E0       .text set_no_hit__Q27daBomb25Act_cFv */
 void daBomb2::Act_c::set_no_hit() {
-    mSph.OffTgSPrmBit(TG_SPRM_SET);
-    mSph.OffCoSPrmBit(CO_SPRM_SET);
-    mSph.OffAtSPrmBit(AT_SPRM_SET);
+    mSph.OffTgSPrmBit(cCcD_TgSPrm_Set_e);
+    mSph.OffCoSPrmBit(cCcD_CoSPrm_Set_e);
+    mSph.OffAtSPrmBit(cCcD_AtSPrm_Set_e);
     mSph.ClrAtSet();
 }
 

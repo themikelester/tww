@@ -15,11 +15,15 @@ enum J2DRotateAxis {
 };
 
 enum J2DBasePosition {
-    J2DBasePosition_0,
-    J2DBasePosition_1,
-    J2DBasePosition_2,
-    J2DBasePosition_3,
-    J2DBasePosition_4,
+    J2DBasePosition_TopLeft,
+    J2DBasePosition_TopMiddle,
+    J2DBasePosition_TopRight,
+    J2DBasePosition_CenterLeft,
+    J2DBasePosition_CenterMiddle,
+    J2DBasePosition_CenterRight,
+    J2DBasePosition_BottomLeft,
+    J2DBasePosition_BottomMiddle,
+    J2DBasePosition_BottomRight,
 };
 
 struct J2DPaneHeader {
@@ -86,10 +90,13 @@ public:
     bool isVisible() { return mVisible; }
 
     void getBounds() {}
-    void getGlbBounds() {}
-    void getRotate() const {}
+    const JGeometry::TBox2<f32>& getGlbBounds() { return mGlobalBounds; }
+    f32 getRotate() const { return mRotation; }
     void place(const JGeometry::TBox2<f32>&) {}
-    void rotate(f32) {}
+    void rotate(f32 angle) {
+        mRotation = angle;
+        calcMtx();
+    }
     void rotate(f32 offsetX, f32 offsetY, J2DRotateAxis axis, f32 angle) {
         mBasePosition.x = offsetX;
         mBasePosition.y = offsetY;
@@ -103,7 +110,7 @@ public:
     /* 0x04 */ u32 mMagic;
     /* 0x08 */ int mTag;
     /* 0x0C */ JGeometry::TBox2<f32> mBounds;
-    /* 0x1C */ JGeometry::TBox2<f32> mScreenBounds;
+    /* 0x1C */ JGeometry::TBox2<f32> mGlobalBounds;
     /* 0x2C */ JGeometry::TBox2<f32> mDrawBounds;
     /* 0x3C */ Mtx mMtx;
     /* 0x6C */ Mtx mDrawMtx;

@@ -3,6 +3,8 @@
 // Translation Unit: J3DModelLoaderCalcSize.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/J3DGraphLoader/J3DModelLoaderCalcSize.h"
 #include "JSystem/J3DGraphLoader/J3DMaterialFactory.h"
 #include "JSystem/J3DGraphLoader/J3DMaterialFactory_v21.h"
@@ -124,7 +126,7 @@ u32 J3DModelLoader::calcLoadBinaryDisplayListSize(const void* i_data, u32 i_flag
             break;
         case 'MAT2':
             break;
-        case 'MAT3':
+        case 'MAT3': {
             u32 matFlags = 0x50100000;
             matFlags |= (u32)i_flags & 0x03000000;
             mpMaterialBlock = (const J3DMaterialBlock*)block;
@@ -137,6 +139,7 @@ u32 J3DModelLoader::calcLoadBinaryDisplayListSize(const void* i_data, u32 i_flag
                 size += calcSizePatchedMaterial((const J3DMaterialBlock*)block, matFlags);
             }
             break;
+        }
         case 'EVP1':
             break;
         case 'DRW1':
@@ -217,7 +220,7 @@ u32 J3DModelLoader::calcSizeShape(const J3DShapeBlock* i_block, u32 i_flags) {
     }
     size += count * sizeof(J3DShape*);
     size += factory.calcSizeVcdVatCmdBuffer(count);
-    for (J3DModelHierarchy* hierarchy = mpModelHierarchy; hierarchy->mType != 0; hierarchy = hierarchy + 1) {
+    for (J3DModelHierarchy* hierarchy = mpModelHierarchy; hierarchy->mType != 0; hierarchy++) {
         if (hierarchy->mType == 0x12) {
             size += factory.calcSize(hierarchy->mValue, i_flags);
         }

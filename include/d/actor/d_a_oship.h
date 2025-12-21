@@ -15,8 +15,11 @@ public:
     enum Proc_e {
         
     };
-
-    void getSw() {}
+#if VERSION == VERSION_DEMO
+    u8 getSw() { return m295; }
+#else
+    u8 getSw() { return mSwitchA; }
+#endif
     void isSpecial() {}
     void modeProcInit(int) {}
 
@@ -50,16 +53,20 @@ public:
     void modeDeleteInit();
     void modeDelete();
     void modeProc(Proc_e, int);
-    BOOL _execute();
-    BOOL _draw();
+    bool _execute();
+    bool _draw();
     void createInit();
     void _createHeap();
     void getArg();
-    s32 _create();
-    BOOL _delete();
+    cPhs_State _create();
+    bool _delete();
+
+    static const dCcD_SrcCyl m_cyl_src;
 
 public:
-    /* 0x290 */ u8 m290[0x2AC - 0x290];
+    /* 0x290 */ u8 m290[0x295 - 0x290];
+    /* 0x295 */ u8 m295;
+    /* 0x296 */ u8 m296[0x2AC - 0x296];
     /* 0x2AC */ int mCurrentProc;
     /* 0x2B0 */ u8 mSubMode;
     /* 0x2B1 */ u8 mSwitchA;

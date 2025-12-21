@@ -4,8 +4,9 @@
 void __OSSystemCallVectorStart();
 void __OSSystemCallVectorEnd();
 
-static asm void SystemCallVector(void) {
+static ASM void SystemCallVector(void) {
     // clang-format off
+#ifdef __MWERKS__
     nofralloc
 
 entry __OSSystemCallVectorStart
@@ -19,6 +20,7 @@ entry __OSSystemCallVectorStart
 
 entry __OSSystemCallVectorEnd
     nop
+#endif
     // clang-format on
 }
 

@@ -3,8 +3,9 @@
 // Translation Unit: control.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/JStudio/JStudio_JMessage/control.h"
-#include "dolphin/types.h"
 
 namespace JStudio_JMessage {
 

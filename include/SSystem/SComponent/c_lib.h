@@ -59,6 +59,14 @@ inline void cLib_setBit(T& value, T bit) {
 template <typename T>
 inline T cLib_minMaxLimit(T val, T min, T max) {
     return (T)((T)val < (T)min ? (T)min : ((T)val > (T)max ? (T)max : (T)val));
+    // Might also be one of these? Try them first if having issues getting this inline to match.
+    // return (T)((T)val < min ? min : ((T)val > max ? max : (T)val));
+    // return (T)(val < min ? min : (val > max ? max : val));
+}
+
+template <typename T>
+inline bool cLib_checkMinMaxLimit(T val, T min, T max) {
+    return val >= min && val <= max;
 }
 
 template <typename T>
@@ -94,6 +102,7 @@ void MtxRotX(f32 rot, u8 concat);
 void MtxRotY(f32 rot, u8 concat);
 void MtxRotZ(f32 rot, u8 concat);
 
+extern Mtx mtx[10];
 extern Mtx* calc_mtx;
 
 #endif

@@ -3,6 +3,8 @@
 // Translation Unit: object.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/JStudio/JStudio_JStage/object.h"
 #include "dolphin/types.h"
 
@@ -20,6 +22,8 @@ void JStudio_JStage::TAdaptor_object_::adaptor_ENABLE_(JStage::TObject* object, 
         } else {
             object->JSGFDisableFlag(2);
         }
+        break;
+    default:
         break;
     }
 }

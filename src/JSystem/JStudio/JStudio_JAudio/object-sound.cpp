@@ -3,6 +3,8 @@
 // Translation Unit: object-sound.cpp
 //
 
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/JStudio/JStudio_JAudio/object-sound.h"
 #include "JSystem/JAudio/JAISound.h"
 #include "JSystem/JAudio/JAIBasic.h"
@@ -69,7 +71,7 @@ void TAdaptor_sound::adaptor_do_update(const JStudio::TObject* object, u32) {
 /* 80278FB8-80279064       .text adaptor_do_SOUND__Q214JStudio_JAudio14TAdaptor_soundFQ37JStudio4data15TEOperationDataPCvUl */
 void TAdaptor_sound::adaptor_do_SOUND(JStudio::data::TEOperationData op, const void* data, u32) {
     switch (op) {
-    case JStudio::data::TEOD_Unknown_19:
+    case JStudio::data::TEOD_Unknown_19: {
         u32 flags = *(s32*)data;
         if (flags & 0xc0000000) {
             if (mpSound) {
@@ -83,18 +85,25 @@ void TAdaptor_sound::adaptor_do_SOUND(JStudio::data::TEOperationData op, const v
         } else {
             mFlags = *(s32*)data;
         }
+        break;
+    }
+    default:
+        break;
     }
 }
 
 /* 80279064-8027908C       .text adaptor_do_LOCATED__Q214JStudio_JAudio14TAdaptor_soundFQ37JStudio4data15TEOperationDataPCvUl */
 void TAdaptor_sound::adaptor_do_LOCATED(JStudio::data::TEOperationData op, const void* data, u32 flag) {
     switch (op) {
-    case JStudio::data::TEOD_Unknown_02:
+    case JStudio::data::TEOD_Unknown_02: {
         Vec* pos  = *(Vec**)data;
         mPosition = NULL;
         if (!pos)
             return;
         mPosition = &_F8;
+        break;
+    }
+    default:
         break;
     }
 }
@@ -104,13 +113,16 @@ void TAdaptor_sound::TVVOOn_BEGIN_FADE_IN_::operator()(f32 value, JStudio::TAdap
     JStudio_JAudio::TAdaptor_sound* adaptor_sound = (JStudio_JAudio::TAdaptor_sound*)adaptor;
     JAISound* sound = adaptor_sound->mpSound;
     u32 flags = adaptor_sound->mFlags;
-    if (flags & 0xc0000000) {
+    if (adaptor_sound->mFlags & 0xc0000000) {
         if (adaptor_sound->mpSound) {
             adaptor_sound->mpSound->start(value);
         }
     } else {
         if (adaptor_sound->mpSound) {
-            if (!adaptor_sound->mpBasic->checkEnablePrepare(adaptor_sound->mFlags)) {
+#if VERSION > VERSION_DEMO
+            if (!adaptor_sound->mpBasic->checkEnablePrepare(adaptor_sound->mFlags))
+#endif
+            {
                 adaptor_sound->mpSound->stop(0);
             }
         }

@@ -30,7 +30,7 @@ public:
     ~daNh_c();
     void setBaseMtx();
     BOOL createHeap();
-    s32 create();
+    cPhs_State create();
     BOOL init();
     void action(void*);
     BOOL setAction(ActionFunc, void*);
@@ -107,8 +107,10 @@ public:
     daNh_HIO_c();
     virtual ~daNh_HIO_c() {}
     
+    void genMessage(JORMContext*) {}
+
 public:
-    /* 0x04 */ s8 mChildID;
+    /* 0x04 */ s8 mNo;
     /* 0x08 */ hio_prm_c prm;
     /* 0x44 */ daNh_c* mpActor;
 };  // Size: 0x48

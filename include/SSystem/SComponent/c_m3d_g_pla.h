@@ -4,6 +4,7 @@
 #include "SSystem/SComponent/c_xyz.h"
 #include "SSystem/SComponent/c_m3d.h"
 #include "dolphin/mtx/vec.h"
+#include "global.h"
 
 // Plane with a normal
 class cM3dGPla {
@@ -14,6 +15,10 @@ public:
 
 public:
     cM3dGPla() {}
+    cM3dGPla(const cXyz* normal, f32 d) {
+        mNormal = *normal;
+        mD = d;
+    }
     void CalcAngleXz(short* pAngleX, short* pAngleY) const;
     void SetupNP0(const Vec& pNormal, const Vec& pPoint);
     
@@ -41,8 +46,8 @@ public:
         *i_value = (-mNormal.x * i_axis.x - mNormal.z * i_axis.z) / mNormal.y;
         return true;
     }
-    f32 getSignedLenPos(const cXyz* param_1) const {
-        return cM3d_SignedLenPlaAndPos(this, param_1);
+    f32 getSignedLenPos(const cXyz* pos) const {
+        return cM3d_SignedLenPlaAndPos(this, pos);
     }
     void Set(const cM3dGPla* pla) {
         mNormal = *pla->GetNP();
@@ -51,12 +56,13 @@ public:
     void SetupFrom3Vtx(const Vec* a, const Vec* b, const Vec* c) {
         cM3d_CalcPla(a, b, c, &mNormal, &mD);
     }
+    bool cross(const cM3dGLin& line, Vec& point) const {
+        return cM3d_Cross_LinPla(&line, this, &point, true, true);
+    }
     
     virtual ~cM3dGPla() {}
-
-    // TODO
-    cM3dGPla(const cXyz*, f32) {}
-    void cross(const cM3dGLin&, Vec&) const {}
 };  // Size: 0x14
+
+STATIC_ASSERT(sizeof(cM3dGPla) == 0x14);
 
 #endif

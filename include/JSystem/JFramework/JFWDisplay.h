@@ -40,8 +40,8 @@ public:
         /* 0x1 */ Async = 1,
     };
 
-    void ctor_subroutine(const _GXRenderModeObj*, bool enableAlpha);
-    JFWDisplay(const _GXRenderModeObj*, JKRHeap*, JUTXfb::EXfbNumber, bool);
+    void ctor_subroutine(const GXRenderModeObj*, bool enableAlpha);
+    JFWDisplay(const GXRenderModeObj*, JKRHeap*, JUTXfb::EXfbNumber, bool);
     static JFWDisplay* createManager(JKRHeap*, JUTXfb::EXfbNumber, bool);
     void prepareCopyDisp();
     void drawendXfb_single();
@@ -65,16 +65,16 @@ public:
 
     static JFWDisplay* getManager() { return sManager; }
 
-    BOOL startFadeOut(int param_0) {
+    BOOL startFadeOut(int fadeTime) {
         if (mpFader != NULL) {
-            return mpFader->startFadeOut(param_0);
+            return mpFader->startFadeOut(fadeTime);
         }
         return 1;
     }
 
-    BOOL startFadeIn(int param_0) {
+    BOOL startFadeIn(int fadeTime) {
         if (mpFader != NULL) {
-            return mpFader->startFadeIn(param_0);
+            return mpFader->startFadeIn(fadeTime);
         }
         return 1;
     }
@@ -103,7 +103,7 @@ public:
 
 private:
     /* 0x04 */ JUTFader* mpFader;
-    /* 0x08 */ const _GXRenderModeObj* mpRenderMode;
+    /* 0x08 */ const GXRenderModeObj* mpRenderMode;
     /* 0x0C */ JUtility::TColor mClearColor;
     /* 0x10 */ u32 mZClear;
     /* 0x14 */ JUTXfb* mXfbManager;

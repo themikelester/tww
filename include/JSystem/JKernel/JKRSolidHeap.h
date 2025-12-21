@@ -32,7 +32,9 @@ public:
     /* vt[10] */ virtual void do_free(void*);            /* override */
     /* vt[11] */ virtual void do_freeAll(void);          /* override */
     /* vt[12] */ virtual void do_freeTail(void);         /* override */
+#if VERSION > VERSION_DEMO
     /* vt[13] */ virtual void do_freeFill(void);     /* override */
+#endif
     /* vt[14] */ virtual s32 do_resize(void*, u32);      /* override */
     /* vt[15] */ virtual s32 do_getSize(void*);          /* override */
     /* vt[16] */ virtual s32 do_getFreeSize(void) { return mFreeSize;} /* override */
@@ -50,11 +52,12 @@ private:
     /* 0x70 */ u8* mSolidHead;
     /* 0x74 */ u8* mSolidTail;
     /* 0x78 */ Unknown* field_0x78;
+    /* 0x7C */ u8 field_0x7C[0x80 - 0x7C];
 
 public:
     s32 adjustSize(void);
 
     static JKRSolidHeap* create(u32, JKRHeap*, bool);
-};
+};  // Size: 0x80
 
 #endif /* JKRSOLIDHEAP_H */

@@ -23,7 +23,7 @@ void OSCreateAlarm(OSAlarm* alarm) {
     alarm->tag = 0;
 }
 
-static inline SetTimer(OSAlarm* alarm) {
+static void SetTimer(OSAlarm* alarm) {
     OSTime delta;
 
     delta = alarm->fire_time - __OSGetSystemTime();
@@ -177,8 +177,9 @@ static void DecrementerExceptionCallback(register __OSException exception,
     OSLoadContext(context);
 }
 
-static asm void DecrementerExceptionHandler(register __OSException exception,
+static ASM void DecrementerExceptionHandler(register __OSException exception,
                                             register OSContext* context) {
+#ifdef __MWERKS__
     // clang-format off
     nofralloc
 
@@ -203,6 +204,7 @@ static asm void DecrementerExceptionHandler(register __OSException exception,
     stwu r1, -8(r1)
     b DecrementerExceptionCallback
     // clang-format on
+#endif
 }
 
 static BOOL OnReset(BOOL final) {

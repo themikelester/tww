@@ -116,7 +116,7 @@ public:
     BOOL _draw();
     BOOL _execute();
     BOOL _delete();
-    s32 _create();
+    cPhs_State _create();
     void bodyCreateHeap();
     void effcCreateHeap();
     void CreateHeap();

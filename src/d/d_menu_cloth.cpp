@@ -3,6 +3,7 @@
 // Translation Unit: d_menu_cloth.cpp
 //
 
+#include "d/dolzel.h" // IWYU pragma: keep
 #include "d/d_menu_cloth.h"
 
 /* 8019940C-8019966C       .text __ct__13daCLOTH_HIO_cFv */
@@ -101,7 +102,7 @@ void dMCloth_c::ShadowTevSetting() {
 }
 
 /* 8019ADD4-8019B670       .text draw__9dMCloth_cFf8_GXColor8_GXColorUc */
-void dMCloth_c::draw(float, _GXColor, _GXColor, unsigned char) {
+void dMCloth_c::draw(float, GXColor, GXColor, unsigned char) {
     /* Nonmatching */
 }
 

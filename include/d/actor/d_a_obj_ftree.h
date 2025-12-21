@@ -87,11 +87,11 @@ namespace daObjFtree {
         void solidHeapCB(fopAc_ac_c*);
         BOOL NodeCallBack_Effect(J3DNode*, int);
         void create_heap();
-        s32 _create();
-        BOOL _delete();
+        cPhs_State _create();
+        bool _delete();
         void set_mtx();
-        BOOL _execute();
-        BOOL _draw();
+        bool _execute();
+        bool _draw();
     
     public:
         /* 0x290 */ void* m290;

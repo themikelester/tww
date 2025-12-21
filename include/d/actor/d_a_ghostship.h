@@ -11,11 +11,17 @@
 
 class daGhostship_c : public fopAc_ac_c {
 public:
+    enum Mode {
+        MODE_WAIT = 0x0,
+        MODE_REALIZE = 0x1,
+        MODE_PATH_MOVE = 0x2,
+    };
+
     bool checkInShip() { return mbCanEnterShip; }
     void getAlpha() {}
     void setMtx() {}
 
-    inline s32 _create();
+    inline cPhs_State _create();
     inline bool _delete();
     inline bool _draw();
     inline bool _execute();
@@ -54,7 +60,9 @@ public:
     /* 0x300 */ dBgS_ObjAcch mAcch;
     /* 0x4C4 */ dBgS_AcchCir mCir;
     /* 0x504 */ dLib_wave_c mWave;
+#if VERSION > VERSION_DEMO
     /* 0x510 */ bool mbEnteredShip;
+#endif
     /* 0x514 */ dLib_circle_path_c mPaths[0xC];
     /* 0x6C4 */ f32 field_0x6C4[0xC];
     /* 0x6F4 */ cXyz mPathPos;
@@ -72,6 +80,9 @@ public:
     daGhostship_HIO_c();
     ~daGhostship_HIO_c() {}
 
+    void genMessage(JORMContext* ctx) {}
+
+public:
     /* 0x04 */ u8 field_0x04;
     /* 0x05 */ bool hideShip;
     /* 0x08 */ f32 shipAlpha;

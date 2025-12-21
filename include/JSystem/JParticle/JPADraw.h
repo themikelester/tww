@@ -55,7 +55,7 @@ public:
     void calcChild(JPABaseParticle*);
     void initParticle(JPABaseParticle*);
     void initChild(JPABaseParticle*, JPABaseParticle*);
-    bool loadTexture(u8, _GXTexMapID);
+    bool loadTexture(u8, GXTexMapID);
     void setDrawExecVisitorsBeforeCB(const JPADraw::JPADrawVisitorDefFlags&);
     void setDrawExecVisitorsAfterCB(const JPADraw::JPADrawVisitorDefFlags&);
     void setDrawCalcVisitors(const JPADraw::JPADrawVisitorDefFlags&);
@@ -67,7 +67,11 @@ public:
     void zDrawParticle();
     void zDrawChild();
     void loadYBBMtx(MtxP);
+
     bool isZDraw() { return field_0xc2 & 1; }
+    bool isChildDraw() { return field_0xc2 & 2; }
+    MtxP getCamMtxPtr() { return cb.mDrawMtxPtr; }
+    void setKeyScl(f32 value) { mScaleOut = value; }
 
     static JPADrawVisitorContainer vc;
     static JPADrawClipBoard cb;

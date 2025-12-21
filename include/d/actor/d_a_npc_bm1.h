@@ -165,7 +165,7 @@ public:
     BOOL _draw();
     BOOL _execute();
     BOOL _delete();
-    s32 _create();
+    cPhs_State _create();
     void create_Anm();
     void create_hed_Anm();
     void create_wng_Anm();

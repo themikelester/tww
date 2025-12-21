@@ -1,3 +1,5 @@
+#include "JSystem/JSystem.h" // IWYU pragma: keep
+
 #include "JSystem/JUtility/JUTPalette.h"
 #include "dolphin/gx/GX.h"
 #include "dolphin/os/OS.h"
@@ -14,7 +16,7 @@ void JUTPalette::storeTLUT(GXTlut param_0, ResTLUT* tlut) {
     GXInitTlutObj(&mTlutObj, (void*)mColorTable, (GXTlutFmt)mFormat, mNumColors);
 }
 
-void JUTPalette::storeTLUT(GXTlut param_0, _GXTlutFmt param_1, JUTTransparency param_2,
+void JUTPalette::storeTLUT(GXTlut param_0, GXTlutFmt param_1, JUTTransparency param_2,
                            u16 param_3, void* param_4) {
     mTlutName = param_0;
     mFormat = param_1;

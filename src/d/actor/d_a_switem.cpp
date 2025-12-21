@@ -3,11 +3,12 @@
 // Translation Unit: d_a_switem.cpp
 //
 
+#include "d/dolzel_rel.h" // IWYU pragma: keep
 #include "d/actor/d_a_switem.h"
 #include "f_op/f_op_actor_mng.h"
 #include "d/d_procname.h"
+#include "d/d_priority.h"
 #include "d/d_cc_d.h"
-#include "f_op/f_op_draw_tag.h"
 #include "d/d_com_inf_game.h"
 #include "d/d_item.h"
 #include "d/actor/d_a_item.h"
@@ -20,7 +21,7 @@ static dCcD_SrcCyl l_cyl_src = {
         /* SrcObjAt  Atp     */ 0,
         /* SrcObjAt  SPrm    */ 0,
         /* SrcObjTg  Type    */ AT_TYPE_ALL,
-        /* SrcObjTg  SPrm    */ TG_SPRM_SET | TG_SPRM_IS_OTHER,
+        /* SrcObjTg  SPrm    */ cCcD_TgSPrm_Set_e | cCcD_TgSPrm_IsOther_e,
         /* SrcObjCo  SPrm    */ 0,
         /* SrcGObjAt Se      */ 0,
         /* SrcGObjAt HitMark */ 0,
@@ -31,15 +32,15 @@ static dCcD_SrcCyl l_cyl_src = {
         /* SrcGObjTg HitMark */ 0,
         /* SrcGObjTg Spl     */ 0,
         /* SrcGObjTg Mtrl    */ 0,
-        /* SrcGObjTg SPrm    */ G_TG_SPRM_NO_HIT_MARK,
+        /* SrcGObjTg SPrm    */ dCcG_TgSPrm_NoHitMark_e,
         /* SrcGObjCo SPrm    */ 0,
     },
     // cM3dGCylS
-    {
-        /* Center */ 0.0f, 0.0f, 0.0f,
+    {{
+        /* Center */ {0.0f, 0.0f, 0.0f},
         /* Radius */ 25.0f,
         /* Height */ 50.0f,
-    },
+    }},
 };
 
 /* 00000078-00000080       .text _delete__10daSwItem_cFv */
@@ -67,7 +68,7 @@ BOOL daSwItem_c::CreateInit() {
 }
 
 /* 00000154-00000250       .text _create__10daSwItem_cFv */
-s32 daSwItem_c::_create() {
+cPhs_State daSwItem_c::_create() {
     fopAcM_SetupActor(this, daSwItem_c);
 
     if (!CreateInit()) {
@@ -136,7 +137,8 @@ bool daSwItem_c::_execute() {
         csXyz angle(0, home.angle.y, 0);
         fpc_ProcID itemProcId = fopAcM_createItemFromTable(
             &current.pos, itemTbl, itemBitNo,
-            fopAcM_GetHomeRoomNo(this), 0, &angle, 1
+            fopAcM_GetHomeRoomNo(this), daItemType_0_e,
+            &angle, daItemAct_1_e
         );
 
         daItem_c* item = (daItem_c*)fopAcM_SearchByID(itemProcId);
@@ -178,7 +180,7 @@ bool daSwItem_c::_draw() {
 }
 
 /* 00000774-00000794       .text daSwItem_Create__FPv */
-static BOOL daSwItem_Create(void* i_this) {
+static cPhs_State daSwItem_Create(void* i_this) {
     return static_cast<daSwItem_c*>(i_this)->_create();
 }
 
@@ -220,7 +222,7 @@ actor_process_profile_definition g_profile_SW_ITEM = {
     /* SizeOther    */ 0,
     /* Parameters   */ 0,
     /* Leaf SubMtd  */ &g_fopAc_Method.base,
-    /* Priority     */ 0x013A,
+    /* Priority     */ PRIO_SW_ITEM,
     /* Actor SubMtd */ &daSwItemMethodTable,
     /* Status       */ fopAcStts_CULL_e | fopAcStts_UNK40000_e,
     /* Group        */ fopAc_ACTOR_e,
